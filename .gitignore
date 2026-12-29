@@ -17,6 +17,7 @@ TestResults/
 node_modules/
 dist/
 dev-dist/
+frontend/public/modelos/
 *.local
 .vercel
 

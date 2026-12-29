@@ -20,6 +20,7 @@ public class AppDb(DbContextOptions<AppDb> options, IUsuarioActualAccessor? actu
     public DbSet<TokenRecuperacion> TokensRecuperacion => Set<TokenRecuperacion>();
     public DbSet<LlaveApi> LlavesApi => Set<LlaveApi>();
     public DbSet<EsquemaTrabajo> Esquemas => Set<EsquemaTrabajo>();
+    public DbSet<RostroColaborador> Rostros => Set<RostroColaborador>();
     public DbSet<UbicacionAutorizada> UbicacionesAutorizadas => Set<UbicacionAutorizada>();
     public DbSet<AsignacionTemporal> Asignaciones => Set<AsignacionTemporal>();
     public DbSet<Nota> Notas => Set<Nota>();
@@ -69,6 +70,7 @@ public class AppDb(DbContextOptions<AppDb> options, IUsuarioActualAccessor? actu
             e.HasOne(x => x.Esquema).WithOne().HasForeignKey<EsquemaTrabajo>(x => x.ColaboradorId);
         });
         m.Entity<EsquemaTrabajo>().HasKey(x => x.ColaboradorId);
+        m.Entity<RostroColaborador>(e => { e.HasIndex(x => x.ColaboradorId).IsUnique(); e.HasOne(x => x.Colaborador).WithMany().HasForeignKey(x => x.ColaboradorId); });
         m.Entity<PuestoDocumento>().HasKey(x => new { x.PuestoId, x.TipoDocumentoId });
         m.Entity<Puesto>().HasMany(x => x.DocumentosRequeridos).WithOne().HasForeignKey(x => x.PuestoId);
         m.Entity<RolPermiso>().HasKey(x => new { x.Rol, x.Permiso });

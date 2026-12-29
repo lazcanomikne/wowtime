@@ -199,6 +199,28 @@ public class EsquemaTrabajo : Auditable
     public int[] DiasRemotos { get; set; } = [];
     public MetodoRegistro RegistroPermitido { get; set; } = MetodoRegistro.TerminalYApp;
     public bool RequiereFoto { get; set; }
+    /// <summary>Al registrar desde la app debe verificar su rostro contra el registro facial aprobado.</summary>
+    public bool RequiereRostro { get; set; }
+}
+
+/// <summary>Registro facial de un colaborador (dato biométrico, tratado con su consentimiento expreso).</summary>
+public class RostroColaborador : Auditable
+{
+    public int Id { get; set; }
+    public int ColaboradorId { get; set; }
+    public Colaborador? Colaborador { get; set; }
+    /// <summary>Patrón numérico del rostro calculado en el teléfono. No es una imagen.</summary>
+    public float[] Descriptor { get; set; } = [];
+    /// <summary>Modelo con el que se calculó; solo se comparan patrones del mismo modelo.</summary>
+    public string Modelo { get; set; } = "";
+    /// <summary>Foto de referencia para que RH confirme que el rostro es de la persona.</summary>
+    public int? FotoArchivoId { get; set; }
+    public EstadoRostro Estado { get; set; } = EstadoRostro.Pendiente;
+    public DateTime ConsentimientoEn { get; set; }
+    public string VersionAviso { get; set; } = "";
+    public int? RevisadoPorUsuarioId { get; set; }
+    public DateTime? RevisadoEn { get; set; }
+    public string? MotivoRechazo { get; set; }
 }
 
 public class UbicacionAutorizada : Auditable
@@ -294,6 +316,9 @@ public class RegistroAsistencia
     public int? RegistradoPorUsuarioId { get; set; }
     /// <summary>Identificador del evento en el lector de origen (EventoId de wotime_inova). Evita importar dos veces.</summary>
     public long? OrigenId { get; set; }
+    /// <summary>Similitud (0 a 1) entre el rostro al checar y el registro facial aprobado.</summary>
+    public double? SimilitudRostro { get; set; }
+    public bool? RostroVerificado { get; set; }
 }
 
 public class IncidenciaAsistencia : Auditable

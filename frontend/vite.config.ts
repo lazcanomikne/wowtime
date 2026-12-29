@@ -38,7 +38,15 @@ export default defineConfig({
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/api\//],
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+        // La librería de verificación facial (~3 MB) solo se descarga en el teléfono de quien la usa
+        globIgnores: ['**/human.esm-*.js'],
         runtimeCaching: [
+          {
+            // Verificación facial: librería y modelos (~13 MB), una sola descarga por dispositivo
+            urlPattern: ({ url }) => url.pathname.startsWith('/modelos/') || /\/human\.esm-[^/]+\.js$/.test(url.pathname),
+            handler: 'CacheFirst',
+            options: { cacheName: 'verificacion-facial', expiration: { maxEntries: 30, maxAgeSeconds: 60 * 60 * 24 * 60 } }
+          },
           {
             // Últimos datos para abrir sin conexión (solo lecturas)
             urlPattern: ({ url, request }) => url.pathname.startsWith('/api/v1/') && request.method === 'GET' && !url.pathname.includes('/eventos/'),

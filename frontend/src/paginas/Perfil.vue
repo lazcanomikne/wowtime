@@ -6,6 +6,7 @@ import { api } from '@/api'
 import Icono from '@/componentes/Icono.vue'
 import Avatar from '@/componentes/Avatar.vue'
 import EncabezadoMovil from '@/layout/EncabezadoMovil.vue'
+import RegistroFacial from '@/componentes/RegistroFacial.vue'
 import { useSesion } from '@/stores/sesion'
 import { useUi } from '@/stores/ui'
 import { useEsMovil } from '@/utils/usos'
@@ -132,8 +133,9 @@ async function instalar() {
 async function salir() { await s.salir(); router.push('/login') }
 
 function irAContrasena() {
-  if (route.hash !== '#contrasena') return
-  nextTick(() => setTimeout(() => document.getElementById('contrasena')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60))
+  const id = route.hash.slice(1)
+  if (id !== 'contrasena' && id !== 'rostro') return
+  nextTick(() => setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 300))
 }
 onMounted(() => {
   window.addEventListener('beforeinstallprompt', alInstalar)
@@ -214,6 +216,9 @@ watch(() => route.hash, irAContrasena)
             <div><button class="btn btn-primario" :disabled="guardandoContacto || !contactoCambiado" data-prueba="guardar-contacto">Guardar cambios</button></div>
           </form>
         </section>
+
+        <!-- Verificación facial -->
+        <RegistroFacial v-if="col && s.tiene('asistencia.registrar')" />
 
         <!-- Contraseña -->
         <section id="contrasena" class="tarjeta" :class="{ resaltada: me?.debeCambiarPassword }">

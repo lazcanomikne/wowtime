@@ -172,17 +172,20 @@ public class TrabajadorTareas(IServiceProvider sp, ILogger<TrabajadorTareas> log
     protected override async Task ExecuteAsync(CancellationToken ct)
     {
         if (cfg["Tareas:Deshabilitar"] == "true") return;
+        var demo = cfg["Demo:Activa"] == "true";
         await Task.Delay(TimeSpan.FromSeconds(5), ct);
         while (!ct.IsCancellationRequested)
         {
             try
             {
                 using var scope = sp.CreateScope();
+                // Empresa de demostración: pone al día checadas y visitas antes del cierre, para que no se generen faltas falsas
+                if (demo) log.LogInformation("Demo: {Resultado}", await scope.ServiceProvider.GetRequiredService<SemillaEmpresa>().Completar());
                 var r = await scope.ServiceProvider.GetRequiredService<TareasProgramadas>().EjecutarTodas();
                 log.LogInformation("Tareas programadas: {Resultado}", string.Join("; ", r.Select(kv => $"{kv.Key}={kv.Value}")));
             }
             catch (Exception ex) { log.LogError(ex, "Error en tareas programadas"); }
-            await Task.Delay(TimeSpan.FromHours(1), ct);
+            await Task.Delay(demo ? TimeSpan.FromMinutes(10) : TimeSpan.FromHours(1), ct);
         }
     }
 }

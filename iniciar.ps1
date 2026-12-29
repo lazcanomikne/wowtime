@@ -3,11 +3,14 @@
   Levanta WOW! Time en local: API (http://localhost:5080) y front (http://localhost:5173).
 .PARAMETER Semilla
   Borra la base y carga los datos de demostración antes de iniciar.
+.PARAMETER Demo
+  Borra la base de demostración y carga la empresa ficticia de 50 colaboradores, con fechas de hoy (docs/DEMO.md).
 .EXAMPLE
   .\iniciar.ps1
+  .\iniciar.ps1 -Demo
   .\iniciar.ps1 -Semilla
 #>
-param([switch]$Semilla)
+param([switch]$Semilla, [switch]$Demo)
 $ErrorActionPreference = 'Stop'
 $raiz = $PSScriptRoot
 $api = Join-Path $raiz 'backend\WowTime.Api'
@@ -36,8 +39,10 @@ Push-Location $api
 dotnet build -nologo -v q -o $salida
 if ($LASTEXITCODE -ne 0) { Pop-Location; exit 1 }
 $dll = Join-Path $salida 'WowTime.Api.dll'
-if ($Semilla) { dotnet $dll semilla --reiniciar } else { dotnet $dll migrar }
+if ($Demo) { dotnet $dll demo --reiniciar } elseif ($Semilla) { dotnet $dll semilla --reiniciar } else { dotnet $dll migrar }
+$codigo = $LASTEXITCODE
 Pop-Location
+if ($codigo -ne 0) { exit $codigo }
 
 Write-Host "Iniciando API en http://localhost:5080 (documentación: http://localhost:5080/api/docs)" -ForegroundColor Green
 $env:ASPNETCORE_ENVIRONMENT = 'Development'

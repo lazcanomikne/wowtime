@@ -87,3 +87,19 @@ Contrato y detalle en `docs/INTEGRACION_INOVAOS.md`.
 9. **Sin jefe en InovaOS:** se asigna a Dirección General, porque InovaOS hacía aprobar a Dirección.
 10. **Días festivos:** WOW! Time sí descuenta los festivos oficiales de los días hábiles; InovaOS no lo hacía porque su tabla está vacía. Se conserva la regla de WOW! Time porque WOW! Time es ahora la fuente de verdad.
 11. **Migración de prueba:** se corrió en una base local aparte (`wowtime_inova`, en la instancia propia del proyecto), no en la de demostración.
+
+## Verificación facial (17 de noviembre de 2026)
+
+1. **Análisis en el teléfono, decisión en el servidor:** la librería @vladmandic/human (MIT) detecta el rostro, hace la prueba de vida y calcula el patrón en el navegador; el servidor guarda el patrón aprobado y compara con la misma fórmula. Así no se envía video y la decisión no depende del teléfono.
+2. **Aprobación de RH:** un registro nuevo no sirve para checar hasta que RH confirma que la foto es de la persona. Evita que alguien registre la cara de otro.
+3. **Umbral configurable:** `asistencia.similitud_rostro_minima`, 55 % por omisión (la librería sugiere 50 % para su modelo faceres).
+4. **Datos sensibles:** consentimiento expreso con versión del aviso; se borran al retirar el consentimiento, al rechazar el registro y en la baja.
+5. **Modelos servidos por la app:** se copian del paquete npm a `public/modelos/human` en cada build; no dependen de un CDN externo.
+6. **Opcional por colaborador:** se exige con "Requiere verificación facial" en el esquema de trabajo; el lector facial de InovaOS sigue funcionando aparte.
+
+## Empresa de demostración (29 de diciembre de 2026)
+
+1. **Semilla aparte:** `demo` carga la empresa de 50 personas (`SemillaEmpresa`). La semilla de limpieza (`semilla`) se conserva porque las pruebas automáticas dependen de ella.
+2. **Base `wowtime`:** es la de demostración. Los datos reales siguen en `wowtime_inova` y no se tocan. La demo anterior quedó respaldada en `C:\Desarrollo\wowtime-data\respaldos`.
+3. **Mismas reglas:** la asistencia ficticia se calcula con la jornada real del sistema (turno, festivos, vacaciones, asignaciones), así que nadie checa ni tiene falta estando ausente.
+4. **Integración apagada en la demo:** con InovaOS activo se mezclarían personas reales con ficticias.

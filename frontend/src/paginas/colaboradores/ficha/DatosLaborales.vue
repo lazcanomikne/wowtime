@@ -7,6 +7,8 @@ import Persona from '@/componentes/Persona.vue'
 import Estado from '@/componentes/Estado.vue'
 import Modal from '@/componentes/Modal.vue'
 import Mapa from '@/componentes/Mapa.vue'
+import RevisionRostro from './RevisionRostro.vue'
+import { useSesion } from '@/stores/sesion'
 import { api } from '@/api'
 import { useUi } from '@/stores/ui'
 import { useAccion } from '@/utils/usos'
@@ -23,6 +25,7 @@ const props = defineProps<{ ficha: any; id: number }>()
 const emit = defineEmits<{ actualizar: [] }>()
 const route = useRoute()
 const ui = useUi()
+const sesion = useSesion()
 const { ocupado, ejecutar } = useAccion()
 
 const l = computed(() => props.ficha?.laborales ?? {})
@@ -213,8 +216,11 @@ async function cancelarAsignacion(a: Asignacion) {
         <div><dt><Icono n="casa" :t="20" />Días remotos</dt><dd>{{ e.diasRemotosTexto ?? listaDias(e.diasRemotos) }}</dd></div>
         <div><dt><Icono n="celular" :t="20" />Registro permitido</dt><dd>{{ e.registroTexto }}</dd></div>
         <div><dt><Icono n="camara" :t="20" />Foto de evidencia</dt><dd>{{ e.requiereFoto ? 'Requerida al registrar' : 'No requerida' }}</dd></div>
+        <div><dt><Icono n="rostro" :t="20" />Verificación facial</dt><dd>{{ e.requiereRostro ? 'Requerida al registrar desde la app' : 'No requerida' }}</dd></div>
       </dl>
     </section>
+
+    <RevisionRostro v-if="sesion.tiene('colaboradores.editar')" :id="props.id" />
 
     <section class="tarjeta ubicaciones">
       <div class="tarjeta-cabecera">

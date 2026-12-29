@@ -8,6 +8,8 @@ public enum TipoAsignacion { HomeOffice, OtraSucursal, Comision }
 public enum TipoUbicacion { Domicilio, Otro }
 public enum TipoRegistro { Entrada, Salida }
 public enum OrigenRegistro { App, Terminal, Kiosco, Rh }
+/// <summary>Registro facial: Pendiente de revisión de RH, Aprobado (se usa al checar) o Rechazado.</summary>
+public enum EstadoRostro { Pendiente, Aprobado, Rechazado }
 public enum EstadoRegistro { EnHorario, Retardo, SalidaRegistrada, SalidaAnticipada }
 public enum TipoIncidencia { Retardo, Falta, SalidaOmitida, FueraDeArea }
 public enum EstadoIncidencia { PorRevisar, EnRevision, Justificada, Confirmada }

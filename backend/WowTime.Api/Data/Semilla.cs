@@ -163,15 +163,21 @@ public class Semilla(AppDb db, IReloj reloj, Almacen almacen, ServicioSaldos sal
     private static readonly string[] NombresF = ["María", "Guadalupe", "Rosa", "Laura", "Patricia", "Adriana", "Claudia", "Verónica", "Gabriela", "Mónica", "Alejandra", "Leticia", "Silvia", "Norma", "Karla", "Daniela", "Paola", "Andrea", "Fernanda", "Valeria", "Mariana", "Diana", "Brenda", "Elena", "Lucía", "Martha", "Yolanda", "Teresa", "Liliana", "Rocío"];
     private static readonly string[] Apellidos = ["García", "Hernández", "Martínez", "López", "González", "Rodríguez", "Pérez", "Sánchez", "Ramírez", "Cruz", "Flores", "Gómez", "Morales", "Vázquez", "Reyes", "Jiménez", "Torres", "Díaz", "Gutiérrez", "Ruiz", "Mendoza", "Aguilar", "Ortiz", "Castillo", "Moreno", "Romero", "Herrera", "Medina", "Garza", "Treviño", "Villarreal", "Elizondo", "Salinas", "Cantú", "Leal", "Saldaña", "Rivera", "Domínguez", "Vega", "Núñez"];
 
+    /// <summary>Borra todos los datos de la base conectada (no las migraciones).</summary>
+    public async Task Vaciar()
+    {
+        log.LogWarning("Borrando datos existentes…");
+        var tablas = db.Model.GetEntityTypes().Select(t => t.GetTableName()).Where(t => t is not null && t != "__migraciones").Distinct();
+        await db.Database.ExecuteSqlRawAsync("TRUNCATE " + string.Join(", ", tablas.Select(t => $"\"{t}\"")) + " RESTART IDENTITY CASCADE;");
+        db.ChangeTracker.Clear();
+    }
+
     public async Task Cargar(bool reiniciar)
     {
         if (await db.Colaboradores.AnyAsync())
         {
             if (!reiniciar) throw new InvalidOperationException("La base ya tiene colaboradores. Usa 'semilla --reiniciar' para borrar todo y volver a cargar.");
-            log.LogWarning("Borrando datos existentes…");
-            var tablas = db.Model.GetEntityTypes().Select(t => t.GetTableName()).Where(t => t is not null && t != "__migraciones").Distinct();
-            await db.Database.ExecuteSqlRawAsync("TRUNCATE " + string.Join(", ", tablas.Select(t => $"\"{t}\"")) + " RESTART IDENTITY CASCADE;");
-            db.ChangeTracker.Clear();
+            await Vaciar();
         }
         await Catalogos();
         // El admin inicial se reemplaza por los usuarios de demostración
@@ -666,7 +672,7 @@ public class Semilla(AppDb db, IReloj reloj, Almacen almacen, ServicioSaldos sal
         await db.SaveChangesAsync();
     }
 
-    private static byte[] PdfDemo()
+    internal static byte[] PdfDemo()
     {
         const string contenido = "BT /F1 18 Tf 72 720 Td (Documento de demostracion - WOW! Time) Tj ET";
         var objs = new[]

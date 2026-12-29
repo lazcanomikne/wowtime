@@ -156,10 +156,25 @@ Si la sesión se reinicia: leer este archivo y `docs/DECISIONES.md`, y retomar e
 - [x] 9 endpoints de /api/v1/integracion/inovaos con pruebas contra el contrato
 - [x] Migración idempotente desde las vistas wowtime.* (verificada contra producción en una base local aparte)
 - [x] Importación de checadas cada 15 minutos (apagada por omisión)
-- [ ] Corte: correos de RH, base de producción, llave, encender InovaOS (requiere el visto bueno del usuario)
+- [x] Rol de RH: queda en Dirección General (decisión del 2026-11-17)
+- [ ] Corte: base de producción, llave, encender InovaOS (requiere el visto bueno del usuario)
+
+## Verificación facial (ver docs/VERIFICACION_FACIAL.md)
+- [x] Registro del rostro con aviso de privacidad y consentimiento expreso, desde Perfil
+- [x] Prueba de vida en el teléfono: un solo rostro, de frente, parpadeo, antispoof y liveness
+- [x] Revisión de RH en la ficha (aprobar, rechazar con motivo, eliminar); nadie revisa su propio registro
+- [x] Checada con verificación cuando el esquema la exige; el servidor compara y registra los intentos fallidos
+- [x] Borrado de datos biométricos al retirar el consentimiento, al rechazar y en la baja
+- [ ] Probar en teléfonos reales (Android y iPhone) con HTTPS y ajustar el umbral si hace falta
+- [ ] Revisión del texto del aviso por el área legal
+
+## Empresa de demostración (ver docs/DEMO.md)
+- [x] 50 colaboradores en 11 departamentos y 3 sucursales, con los 6 roles y acceso para todos
+- [x] Checadas y visitas ficticias al día con `Demo__Activa=true`
+- [x] Candado: no se cargan datos ficticios sobre una base con datos reales
 
 ## Cómo se verificó
 
-- **Back**: 50 pruebas xUnit (`backend/WowTime.Tests`): reglas puras (días hábiles con el caso obligatorio del 15 al 19 de septiembre de 2026 = 3, traslapes, estado de asistencia, geocerca, vigencia y firma del QR, vigencia de documentos, antigüedad, cobertura, festivos) y recorridos de la API contra PostgreSQL (ruta Gerente → RH, flujo completo con saldo y calendario, delegación y separación de funciones, autoaprobación, saldo insuficiente, traslapes y liberación de saldo, colaborador sin supervisor, entrada y salida con geocerca, invitado con QR, documento con alerta, permisos y alcance por sucursal, llaves de API, recuperación y cambio de contraseña, tareas programadas idempotentes).
-- **Punta a punta**: 5 recorridos en navegador (`frontend/e2e/recorridos.spec.ts`) y una prueba de humo que recorre todas las pantallas con cada rol sin errores de JavaScript ni respuestas 4xx/5xx (`frontend/e2e/humo.spec.ts`).
+- **Back**: 53 pruebas xUnit (`backend/WowTime.Tests`): reglas puras (días hábiles con el caso obligatorio del 15 al 19 de septiembre de 2026 = 3, traslapes, estado de asistencia, geocerca, vigencia y firma del QR, vigencia de documentos, antigüedad, cobertura, festivos) y recorridos de la API contra PostgreSQL (ruta Gerente → RH, flujo completo con saldo y calendario, delegación y separación de funciones, autoaprobación, saldo insuficiente, traslapes y liberación de saldo, colaborador sin supervisor, entrada y salida con geocerca, invitado con QR, documento con alerta, permisos y alcance por sucursal, llaves de API, recuperación y cambio de contraseña, tareas programadas idempotentes, verificación facial con patrones sintéticos).
+- **Punta a punta**: 5 recorridos en navegador (`frontend/e2e/recorridos.spec.ts`), la verificación facial con cámara simulada (`frontend/e2e/rostro.spec.ts`) y una prueba de humo que recorre todas las pantallas con cada rol sin errores de JavaScript ni respuestas 4xx/5xx (`frontend/e2e/humo.spec.ts`).
 - **Visual**: capturas de las 11 pantallas diseñadas en `docs/capturas/`, comparadas con `docs/mockups/` (ver `docs/capturas/COMPARACION.md`).

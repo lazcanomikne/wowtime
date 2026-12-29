@@ -9,7 +9,10 @@ public record AreaAutorizada(string Tipo, string Nombre, double? Latitud, double
 
 public record Jornada(DateOnly Fecha, Modalidad Modalidad, string ModalidadTexto, string Lugar, TimeOnly? HoraEntrada, TimeOnly? HoraSalida,
     bool DiaDescanso, string? Festivo, string? Ausencia, AreaAutorizada? Area, bool PermiteApp, bool PermiteTerminal, bool RequiereFoto,
-    string? Asignacion, string? Turno, int Tolerancia);
+    string? Asignacion, string? Turno, int Tolerancia, bool RequiereRostro = false);
+
+/// <summary>Rostro capturado al checar: patrón calculado en el teléfono y resultado de la prueba de vida.</summary>
+public record DatosRostro(float[] Descriptor, string Modelo, bool Vivo);
 
 public class DatosRegistro
 {
@@ -19,6 +22,7 @@ public class DatosRegistro
     public double? Precision { get; set; }
     public string? Justificacion { get; set; }
     public int? FotoArchivoId { get; set; }
+    public DatosRostro? Rostro { get; set; }
 }
 
 public class ServicioAsistencia(AppDb db, IReloj reloj, Parametros parametros, Bitacora bitacora, CanalEventos eventos, Notificador notif)
@@ -79,7 +83,7 @@ public class ServicioAsistencia(AppDb db, IReloj reloj, Parametros parametros, B
         return new(fecha, modalidad, Mapas.NombreModalidad(modalidad), lugar, turno?.HoraEntrada, turno?.HoraSalida, descanso, festivo, ausencia, area,
             esq.RegistroPermitido is MetodoRegistro.App or MetodoRegistro.TerminalYApp,
             esq.RegistroPermitido is MetodoRegistro.Terminal or MetodoRegistro.TerminalYApp,
-            esq.RequiereFoto, asignacionTxt, turno is null ? null : $"{turno.Nombre}", tolerancia);
+            esq.RequiereFoto, asignacionTxt, turno is null ? null : $"{turno.Nombre}", tolerancia, esq.RequiereRostro);
     }
 
     public record ResultadoUbicacion(bool Dentro, double? Distancia, AreaAutorizada? Area, string Mensaje, bool SinGeocerca);
@@ -132,6 +136,7 @@ public class ServicioAsistencia(AppDb db, IReloj reloj, Parametros parametros, B
                 throw new ApiException(422, "fuera_de_area", "Estás fuera del área autorizada. Escribe una justificación para registrar.", new { v.Distancia, j.Area });
             if (j.RequiereFoto && d.FotoArchivoId is null)
                 throw new ApiException(422, "foto_requerida", "Tu política requiere una foto de evidencia para registrar.");
+            await VerificarRostro(c, j, d, reg);
         }
         if (d.FotoArchivoId is int foto)
         {
@@ -157,6 +162,36 @@ public class ServicioAsistencia(AppDb db, IReloj reloj, Parametros parametros, B
         await db.SaveChangesAsync();
         eventos.PublicarSucursal(c.SucursalId, "asistencia", new { reg.Id, reg.ColaboradorId, Tipo = reg.Tipo.ToString(), Estado = reg.Estado.ToString() });
         return reg;
+    }
+
+    /// <summary>Compara el rostro capturado con el registro facial aprobado. Si el esquema lo exige y no coincide, rechaza la checada.</summary>
+    private async Task VerificarRostro(Colaborador c, Jornada j, DatosRegistro d, RegistroAsistencia reg)
+    {
+        if (!j.RequiereRostro && d.Rostro is null) return;
+        var r = await db.Rostros.AsNoTracking().FirstOrDefaultAsync(x => x.ColaboradorId == c.Id && x.Estado == EstadoRostro.Aprobado);
+        if (j.RequiereRostro)
+        {
+            if (r is null) throw new ApiException(422, "rostro_sin_registro", "Aún no tienes un registro facial aprobado. Regístralo en Perfil → Verificación facial y espera la aprobación de RH.");
+            if (d.Rostro is null) throw new ApiException(422, "rostro_requerido", "Tu política requiere verificar tu rostro para registrar.");
+            if (d.FotoArchivoId is null) throw new ApiException(422, "foto_requerida", "Falta la foto de la verificación facial.");
+        }
+        if (r is null || d.Rostro is null) return;
+        ServicioRostro.ValidarDescriptor(d.Rostro.Descriptor, d.Rostro.Modelo);
+        if (d.Rostro.Modelo != r.Modelo) throw new ApiException(422, "rostro_modelo", "Tu registro facial se hizo con una versión anterior. Vuelve a registrar tu rostro en Perfil.");
+        var sim = ServicioRostro.Similitud(r.Descriptor, d.Rostro.Descriptor);
+        var minimo = await parametros.Entero(Parametros.SimilitudRostro, 55) / 100.0;
+        reg.SimilitudRostro = sim;
+        reg.RostroVerificado = d.Rostro.Vivo && sim >= minimo;
+        if (j.RequiereRostro && reg.RostroVerificado != true)
+        {
+            // El intento fallido queda en la bitácora aunque la checada no se registre
+            bitacora.Registrar(c.Id, "seguridad", "Verificación facial fallida",
+                d.Rostro.Vivo ? $"Similitud {sim:P0}; mínimo {minimo:P0}" : "No se confirmó la prueba de vida");
+            await db.SaveChangesAsync();
+            throw d.Rostro.Vivo
+                ? new ApiException(422, "rostro_no_coincide", "Tu rostro no coincide con tu registro facial. Intenta de nuevo de frente, con buena luz y sin lentes oscuros ni cubrebocas.")
+                : new ApiException(422, "rostro_sin_vida", "No pudimos confirmar que hay una persona frente a la cámara. Intenta de nuevo y parpadea cuando se te pida.");
+        }
     }
 
     public async Task<IncidenciaAsistencia?> CrearIncidencia(Colaborador c, DateOnly fecha, TipoIncidencia tipo, long? registroId, string detalle, bool notificar = true)

@@ -118,7 +118,7 @@ public class ColaboradoresController : ApiBase
             {
                 esq.Modalidad, ModalidadTexto = Mapas.NombreModalidad(esq.Modalidad), esq.CentroBaseSucursalId, CentroBase = centro,
                 esq.DiasOficina, esq.DiasRemotos, DiasOficinaTexto = Mapas.ListaDias(esq.DiasOficina), DiasRemotosTexto = Mapas.ListaDias(esq.DiasRemotos),
-                esq.RegistroPermitido, RegistroTexto = Mapas.NombreMetodo(esq.RegistroPermitido), esq.RequiereFoto
+                esq.RegistroPermitido, RegistroTexto = Mapas.NombreMetodo(esq.RegistroPermitido), esq.RequiereFoto, esq.RequiereRostro
             },
             Asignacion = asignacion is null ? null : new { asignacion.Id, asignacion.Tipo, TipoTexto = Mapas.NombreAsignacion(asignacion.Tipo), asignacion.FechaInicio, asignacion.FechaFin, asignacion.Motivo, Estado = Reglas.EstadoAsignacion(asignacion.FechaInicio, asignacion.FechaFin, hoy, asignacion.Cancelada) },
             AsistenciaHoy = new
@@ -178,7 +178,7 @@ public class ColaboradoresController : ApiBase
         public EsquemaDto? Esquema { get; set; }
     }
 
-    public record EsquemaDto(Modalidad Modalidad, int? CentroBaseSucursalId, int[] DiasOficina, int[] DiasRemotos, MetodoRegistro RegistroPermitido, bool RequiereFoto);
+    public record EsquemaDto(Modalidad Modalidad, int? CentroBaseSucursalId, int[] DiasOficina, int[] DiasRemotos, MetodoRegistro RegistroPermitido, bool RequiereFoto, bool RequiereRostro = false);
 
     private async Task Validar(ColaboradorDto d, int? id)
     {
@@ -226,7 +226,7 @@ public class ColaboradoresController : ApiBase
         var c = new Colaborador { Numero = $"{prefijo}{siguiente:D4}" };
         Aplicar(c, d);
         var e = d.Esquema ?? new EsquemaDto(Modalidad.Presencial, d.SucursalId, [1, 2, 3, 4, 5], [], MetodoRegistro.TerminalYApp, false);
-        c.Esquema = new EsquemaTrabajo { Modalidad = e.Modalidad, CentroBaseSucursalId = e.CentroBaseSucursalId ?? d.SucursalId, DiasOficina = e.DiasOficina, DiasRemotos = e.DiasRemotos, RegistroPermitido = e.RegistroPermitido, RequiereFoto = e.RequiereFoto };
+        c.Esquema = new EsquemaTrabajo { Modalidad = e.Modalidad, CentroBaseSucursalId = e.CentroBaseSucursalId ?? d.SucursalId, DiasOficina = e.DiasOficina, DiasRemotos = e.DiasRemotos, RegistroPermitido = e.RegistroPermitido, RequiereFoto = e.RequiereFoto, RequiereRostro = e.RequiereRostro };
         Db.Colaboradores.Add(c);
         await Db.SaveChangesAsync();
         Bitacora.Registrar(c.Id, "datos", "Alta de colaborador", $"{c.Numero} · ingreso {c.FechaIngreso:dd/MM/yyyy}");
@@ -260,9 +260,9 @@ public class ColaboradoresController : ApiBase
         if (d.Esquema is { } e)
         {
             c.Esquema ??= new EsquemaTrabajo { ColaboradorId = id };
-            if (c.Esquema.Modalidad != e.Modalidad || c.Esquema.RegistroPermitido != e.RegistroPermitido || c.Esquema.RequiereFoto != e.RequiereFoto) cambios.Add("Esquema de trabajo");
+            if (c.Esquema.Modalidad != e.Modalidad || c.Esquema.RegistroPermitido != e.RegistroPermitido || c.Esquema.RequiereFoto != e.RequiereFoto || c.Esquema.RequiereRostro != e.RequiereRostro) cambios.Add("Esquema de trabajo");
             c.Esquema.Modalidad = e.Modalidad; c.Esquema.CentroBaseSucursalId = e.CentroBaseSucursalId; c.Esquema.DiasOficina = e.DiasOficina; c.Esquema.DiasRemotos = e.DiasRemotos;
-            c.Esquema.RegistroPermitido = e.RegistroPermitido; c.Esquema.RequiereFoto = e.RequiereFoto;
+            c.Esquema.RegistroPermitido = e.RegistroPermitido; c.Esquema.RequiereFoto = e.RequiereFoto; c.Esquema.RequiereRostro = e.RequiereRostro;
         }
         Bitacora.Registrar(id, "datos", cambios.Count > 0 ? "Se modificaron datos laborales" : "Se actualizaron datos del colaborador", cambios.Count > 0 ? string.Join(", ", cambios) : null);
         var u = await Db.Usuarios.FirstOrDefaultAsync(x => x.ColaboradorId == id);
@@ -286,6 +286,7 @@ public class ColaboradoresController : ApiBase
         foreach (var s in await Db.Solicitudes.Where(s => s.ColaboradorId == id && s.Estado == EstadoSolicitud.Pendiente).Select(s => s.Id).ToListAsync())
             await svc.Cancelar(s, Yo.UsuarioIdRequerido, null, true, "Baja del colaborador");
         Bitacora.Registrar(id, "datos", "Baja de colaborador", $"{d.Fecha:dd/MM/yyyy} · {d.Motivo}");
+        await Svc<ServicioRostro>().Eliminar(id, "Baja del colaborador");
         await Db.SaveChangesAsync();
         return NoContent();
     }

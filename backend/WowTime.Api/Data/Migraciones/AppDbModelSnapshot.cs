@@ -700,6 +700,9 @@ namespace WowTime.Api.Data.Migraciones
                     b.Property<bool>("RequiereFoto")
                         .HasColumnType("boolean");
 
+                    b.Property<bool>("RequiereRostro")
+                        .HasColumnType("boolean");
+
                     b.HasKey("ColaboradorId");
 
                     b.ToTable("Esquemas");
@@ -1474,6 +1477,12 @@ namespace WowTime.Api.Data.Migraciones
                     b.Property<int?>("RegistradoPorUsuarioId")
                         .HasColumnType("integer");
 
+                    b.Property<bool?>("RostroVerificado")
+                        .HasColumnType("boolean");
+
+                    b.Property<double?>("SimilitudRostro")
+                        .HasColumnType("double precision");
+
                     b.Property<int>("SucursalId")
                         .HasColumnType("integer");
 
@@ -1553,6 +1562,69 @@ namespace WowTime.Api.Data.Migraciones
                     b.HasKey("Rol", "Permiso");
 
                     b.ToTable("RolPermisos");
+                });
+
+            modelBuilder.Entity("WowTime.Api.Domain.RostroColaborador", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ColaboradorId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("ConsentimientoEn")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("CreadoEn")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("CreadoPor")
+                        .HasColumnType("integer");
+
+                    b.PrimitiveCollection<float[]>("Descriptor")
+                        .IsRequired()
+                        .HasColumnType("real[]");
+
+                    b.Property<string>("Estado")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<int?>("FotoArchivoId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Modelo")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("ModificadoEn")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("ModificadoPor")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("MotivoRechazo")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("RevisadoEn")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("RevisadoPorUsuarioId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("VersionAviso")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ColaboradorId")
+                        .IsUnique();
+
+                    b.ToTable("Rostros");
                 });
 
             modelBuilder.Entity("WowTime.Api.Domain.SaldoVacaciones", b =>
@@ -2351,6 +2423,17 @@ namespace WowTime.Api.Data.Migraciones
                     b.Navigation("Colaborador");
 
                     b.Navigation("Dispositivo");
+                });
+
+            modelBuilder.Entity("WowTime.Api.Domain.RostroColaborador", b =>
+                {
+                    b.HasOne("WowTime.Api.Domain.Colaborador", "Colaborador")
+                        .WithMany()
+                        .HasForeignKey("ColaboradorId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Colaborador");
                 });
 
             modelBuilder.Entity("WowTime.Api.Domain.SaldoVacaciones", b =>

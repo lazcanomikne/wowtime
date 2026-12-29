@@ -36,6 +36,7 @@ public class Parametros(AppDb db)
     public const string RadioGeocerca = "asistencia.radio_geocerca_metros";
     public const string HoraCierreDiario = "asistencia.hora_cierre";
     public const string ExigirSalida = "asistencia.exigir_salida";
+    public const string SimilitudRostro = "asistencia.similitud_rostro_minima";
     public const string DocUrgente = "expedientes.umbral_urgente_dias";
     public const string DocProximo = "expedientes.umbral_proximo_dias";
     public const string QrMinAntes = "visitantes.qr_minutos_antes";
@@ -52,6 +53,7 @@ public class Parametros(AppDb db)
         new() { Clave = RadioGeocerca, Valor = "150", Descripcion = "Radio de geocerca por omisión, en metros", Tipo = "entero", Grupo = "Asistencia" },
         new() { Clave = HoraCierreDiario, Valor = "23", Descripcion = "Hora local a partir de la cual se cierra la jornada y se generan faltas", Tipo = "entero", Grupo = "Asistencia" },
         new() { Clave = ExigirSalida, Valor = "true", Descripcion = "Generar la incidencia \"Salida omitida\" cuando hay entrada pero no salida", Tipo = "booleano", Grupo = "Asistencia" },
+        new() { Clave = SimilitudRostro, Valor = "55", Descripcion = "Similitud mínima (%) entre el rostro al checar y el registro facial aprobado", Tipo = "entero", Grupo = "Asistencia" },
         new() { Clave = DocUrgente, Valor = "7", Descripcion = "Días o menos para marcar un documento como Urgente", Tipo = "entero", Grupo = "Expedientes" },
         new() { Clave = DocProximo, Valor = "30", Descripcion = "Días o menos para marcar un documento como Próximo", Tipo = "entero", Grupo = "Expedientes" },
         new() { Clave = QrMinAntes, Valor = "30", Descripcion = "Minutos antes de la llegada en que el QR empieza a ser válido", Tipo = "entero", Grupo = "Visitantes" },

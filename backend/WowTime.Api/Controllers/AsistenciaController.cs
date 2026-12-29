@@ -24,8 +24,10 @@ public class AsistenciaController : ApiBase
         var regs = await Db.Registros.Where(r => r.ColaboradorId == c.Id && r.FechaLocal == hoy).OrderBy(r => r.FechaHora).ToListAsync();
         var e = regs.FirstOrDefault(r => r.Tipo == TipoRegistro.Entrada);
         var s = regs.FirstOrDefault(r => r.Tipo == TipoRegistro.Salida);
+        var rostro = await Db.Rostros.Where(r => r.ColaboradorId == c.Id).Select(r => (EstadoRostro?)r.Estado).FirstOrDefaultAsync();
         return new
         {
+            EstadoRostro = rostro, ModeloRostro = ServicioRostro.Modelo,
             Jornada = j, HoraServidor = local, Entrada = e?.HoraLocal, EstadoEntrada = e?.Estado, Salida = s?.HoraLocal,
             Siguiente = e is null ? "Entrada" : s is null ? "Salida" : null,
             Estado = s is not null ? "Salida registrada" : e is not null ? Mapas.NombreEstadoRegistro(e.Estado) : j.Ausencia ?? (j.DiaDescanso ? "Día de descanso" : j.Festivo is not null ? "Día festivo" : "Sin registro"),
@@ -69,7 +71,7 @@ public class AsistenciaController : ApiBase
     private static object Dto(RegistroAsistencia r, Colaborador c) => new
     {
         r.Id, r.Tipo, r.FechaHora, r.FechaLocal, Hora = r.HoraLocal, r.Estado, EstadoTexto = Mapas.NombreEstadoRegistro(r.Estado), r.Origen, r.DentroGeocerca, r.DistanciaMetros,
-        r.LugarAutorizado, Colaborador = c.NombreCompleto
+        r.LugarAutorizado, r.SimilitudRostro, r.RostroVerificado, Colaborador = c.NombreCompleto
     };
 
     public class FiltroRegistros : ConsultaPaginada
@@ -117,7 +119,7 @@ public class AsistenciaController : ApiBase
             {
                 r.Id, Colaborador = Per(r.Colaborador), r.Tipo, r.FechaHora, r.FechaLocal, Hora = r.HoraLocal, r.Estado, EstadoTexto = Mapas.NombreEstadoRegistro(r.Estado),
                 r.Origen, Dispositivo = r.Dispositivo?.Nombre, r.Latitud, r.Longitud, r.Precision, r.DentroGeocerca, r.DistanciaMetros, r.LugarAutorizado, r.Justificacion,
-                FotoUrl = Enlaces.Archivo(r.FotoArchivoId), r.Modalidad
+                FotoUrl = Enlaces.Archivo(r.FotoArchivoId), r.Modalidad, r.SimilitudRostro, r.RostroVerificado
             });
         }
         // Agrupado por jornada: entradas como base; orden por la checada más reciente

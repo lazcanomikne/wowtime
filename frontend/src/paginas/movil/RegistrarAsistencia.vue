@@ -1,11 +1,13 @@
 <script setup lang="ts">
-// Registrar asistencia (App_Movil.png, vista 2): geocerca, mapa, foto opcional y confirmación. Exige conexión; la hora la pone el servidor.
+// Registrar asistencia (App_Movil.png, vista 2): geocerca, mapa, foto opcional o verificación facial, y confirmación. Exige conexión; la hora la pone el servidor.
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import Icono from '@/componentes/Icono.vue'
 import Mapa from '@/componentes/Mapa.vue'
 import Estado from '@/componentes/Estado.vue'
 import EncabezadoMovil from '@/layout/EncabezadoMovil.vue'
+import CapturaRostro, { type RostroCapturado } from '@/componentes/CapturaRostro.vue'
+import { MODELO_ROSTRO } from '@/utils/rostro'
 import { api, ErrorApi } from '@/api'
 import { useUi } from '@/stores/ui'
 import { useSesion } from '@/stores/sesion'
@@ -27,6 +29,8 @@ const enviando = ref(false)
 const hecho = ref<any>(null)
 const enLinea = ref(navigator.onLine)
 const entradaArchivo = ref<HTMLInputElement>()
+const rostro = ref<{ descriptor: number[]; vivo: boolean; fotoId: number; url: string } | null>(null)
+const capturando = ref(false)
 const actualizarRed = () => (enLinea.value = navigator.onLine)
 
 async function cargar() {
@@ -52,7 +56,20 @@ const area = computed(() => val.value?.area ?? j.value?.area)
 const centro = computed<[number, number] | null>(() => area.value?.latitud ? [area.value.latitud, area.value.longitud] : null)
 const fuera = computed(() => val.value && !val.value.dentro)
 const requiereFoto = computed(() => !!j.value?.requiereFoto)
-const puede = computed(() => enLinea.value && !!siguiente.value && !!pos.value && !enviando.value && (!fuera.value || justificacion.value.trim().length >= 5) && (!requiereFoto.value || !!foto.value) && !subiendo.value)
+const requiereRostro = computed(() => !!j.value?.requiereRostro)
+const rostroAprobado = computed(() => datos.value?.estadoRostro === 'Aprobado')
+const puede = computed(() => enLinea.value && !!siguiente.value && !!pos.value && !enviando.value && (!fuera.value || justificacion.value.trim().length >= 5)
+  && (requiereRostro.value ? !!rostro.value : (!requiereFoto.value || !!foto.value)) && !subiendo.value)
+
+async function alCapturar(c: RostroCapturado) {
+  capturando.value = false
+  subiendo.value = true
+  try {
+    const fd = new FormData(); fd.append('archivo', c.foto, 'verificacion.jpg')
+    const r = await api.subir('/archivos/evidencia', fd)
+    rostro.value = { descriptor: c.descriptor, vivo: c.vivo, fotoId: r.id, url: URL.createObjectURL(c.foto) }
+  } catch (err) { ui.error(err) } finally { subiendo.value = false }
+}
 
 async function elegirFoto(e: Event) {
   const f = (e.target as HTMLInputElement).files?.[0]
@@ -71,11 +88,13 @@ async function confirmar() {
   try {
     hecho.value = await api.post('/asistencia/registros', {
       tipo: siguiente.value, latitud: pos.value.lat, longitud: pos.value.lng, precision: pos.value.precision,
-      justificacion: justificacion.value.trim() || null, fotoArchivoId: foto.value?.id ?? null
+      justificacion: justificacion.value.trim() || null, fotoArchivoId: rostro.value?.fotoId ?? foto.value?.id ?? null,
+      rostro: rostro.value ? { descriptor: rostro.value.descriptor, modelo: MODELO_ROSTRO, vivo: rostro.value.vivo } : null
     })
     s.cargar().catch(() => {})
   } catch (e) {
     if (e instanceof ErrorApi && e.codigo === 'fuera_de_area') { val.value = { ...(val.value ?? {}), dentro: false, mensaje: e.message } }
+    if (e instanceof ErrorApi && e.codigo.startsWith('rostro_')) rostro.value = null
     ui.error(e)
   } finally { enviando.value = false }
 }
@@ -132,8 +151,25 @@ async function confirmar() {
           <span class="ayuda">Se generará una incidencia para que tu supervisor la revise.</span>
         </div>
 
+        <!-- Verificación facial -->
+        <template v-if="requiereRostro">
+          <p v-if="datos && !rostroAprobado" class="caja-aviso" data-prueba="rostro-sin-registro">
+            <Icono n="rostro" :t="20" /><span>Tu esquema requiere verificación facial y {{ datos.estadoRostro === 'Pendiente' ? 'tu registro aún está en revisión de RH' : 'aún no registras tu rostro' }}.
+              <RouterLink v-if="datos.estadoRostro !== 'Pendiente'" to="/perfil#rostro">Regístralo en tu perfil</RouterLink></span>
+          </p>
+          <button v-else class="evidencia" :class="{ lista: rostro }" :disabled="subiendo" data-prueba="verificar-rostro" @click="capturando = true">
+            <span class="cam"><img v-if="rostro" :src="rostro.url" alt="Foto de la verificación facial" /><Icono v-else n="rostro" :t="22" /></span>
+            <span class="crecer">
+              <b>{{ rostro ? 'Rostro capturado' : 'Verificar mi rostro' }}</b>
+              <small>{{ subiendo ? 'Subiendo…' : rostro ? 'Se comparará con tu registro al confirmar' : 'Obligatorio para registrar' }}</small>
+            </span>
+            <span v-if="rostro" class="quitar" role="button" aria-label="Volver a capturar" @click.stop="rostro = null"><Icono n="actualizar" :t="18" /></span>
+            <Icono v-else n="derecha" :t="20" />
+          </button>
+        </template>
+
         <!-- Evidencia -->
-        <button class="evidencia" :disabled="subiendo" @click="entradaArchivo?.click()">
+        <button v-else class="evidencia" :disabled="subiendo" @click="entradaArchivo?.click()">
           <span class="cam"><img v-if="foto" :src="foto.url" alt="Foto de evidencia" /><Icono v-else n="camara" :t="22" /></span>
           <span class="crecer">
             <b>{{ foto ? 'Foto agregada' : 'Agregar evidencia (foto)' }}</b>
@@ -153,6 +189,7 @@ async function confirmar() {
         <p class="privacidad"><Icono n="info" :t="16" />Se registrará ubicación solo en este momento</p>
       </template>
     </div>
+    <CapturaRostro v-if="capturando" titulo="Verificar mi rostro" @capturado="alCapturar" @cancelar="capturando = false" />
   </div>
 </template>
 
@@ -179,6 +216,7 @@ async function confirmar() {
 .cam { width: 42px; height: 42px; border-radius: 8px; background: var(--gris-100); display: grid; place-items: center; overflow: hidden; flex-shrink: 0; }
 .cam img { width: 100%; height: 100%; object-fit: cover; }
 .quitar { color: var(--texto-3); }
+.evidencia.lista { border-color: var(--verde-borde); background: var(--verde-suave); }
 .privacidad { display: flex; gap: 6px; align-items: center; justify-content: center; color: var(--texto-2); font-size: 13px; }
 .sinred { font-size: 14px; color: var(--rojo-texto); padding: 10px 14px; }
 .grande { font-weight: 500; }

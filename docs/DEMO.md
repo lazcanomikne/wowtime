@@ -1,0 +1,80 @@
+# Empresa de demostración
+
+**Grupo Altamira (Demo)** es una empresa ficticia de 50 colaboradores, 11 departamentos y 3 sucursales. Las personas, correos, teléfonos, CURP y documentos son inventados.
+
+## Cargar o reiniciar
+
+```powershell
+cd C:\Desarrollo\SASWOWTIME; .\iniciar.ps1 -Demo
+```
+
+Borra la base de demostración, carga la empresa con fechas de hoy y arranca el sistema. Tarda cerca de un minuto. Conviene hacerlo antes de cada presentación. Si el sistema ya está corriendo, primero hay que detenerlo.
+
+Para arrancar sin borrar lo que se hizo en la demo: `.\iniciar.ps1`.
+
+El comando se detiene sin borrar nada si la base conectada tiene datos reales migrados de InovaOS.
+
+## Cuentas
+
+Contraseña de todas: **`WowTime2026!`**. PIN del quiosco: `1234`. Las 50 personas pueden iniciar sesión con `nombre.apellido@wowtime.mx`, sin acentos; por ejemplo `julian.ponce@wowtime.mx`.
+
+| Perfil | Correo | Persona | Qué mostrar |
+| --- | --- | --- | --- |
+| Dirección (administrador) | `direccion@wowtime.mx` | Regina Villaseñor, Directora General | Resumen, organigrama, reportes de todas las sucursales |
+| Administrador del sistema | `admin@wowtime.mx` | Andrés Lozano, Gerente de Tecnología | Configuración, usuarios, dispositivos |
+| Recursos Humanos | `rh@wowtime.mx` | Marcela Quintanilla, Gerente de RH | Resumen, 6 solicitudes en el paso de RH, expedientes |
+| Recursos Humanos (2.º) | `ivan.bustamante@wowtime.mx` | Iván Bustamante, Generalista | Decide lo que Marcela ya aprobó como jefa (Ximena Olvera) |
+| Gerente | `gerente@wowtime.mx` | Arturo Cavazos, Gerente de Operaciones | 3 solicitudes de sus supervisores, dos sucursales a cargo |
+| Supervisor | `supervisor@wowtime.mx` | Elena Bautista, Supervisora de Producción | 3 solicitudes, equipo e incidencias |
+| Colaborador | `colaborador@wowtime.mx` | Sofía Maldonado, Operadora | App móvil: checar, vacaciones, invitados |
+| Recepción | `recepcion@wowtime.mx` | Renata Cisneros, Recepcionista | Visitantes y control de acceso |
+
+## Departamentos
+
+| Departamento | Personas | Responsable |
+| --- | --- | --- |
+| Dirección General | 2 | Regina Villaseñor |
+| Recursos Humanos | 4 | Marcela Quintanilla |
+| Finanzas y Contabilidad | 5 | Gustavo Barrientos |
+| Ventas | 7 (4 en Monterrey y 3 en Guadalajara) | Rodrigo Santillán |
+| Marketing | 3 | Daniela Urrutia |
+| Compras | 3 | Héctor Arredondo |
+| Operaciones | 10 | Arturo Cavazos |
+| Logística y Almacén (Saltillo) | 6 | Sergio Dávila |
+| Tecnología | 4 | Andrés Lozano |
+| Calidad | 3 | Silvia Montaño |
+| Atención a Clientes | 3 | Patricia Ledezma |
+
+## Casos incluidos
+
+- **Esquemas:** presencial, híbrido, home office, solo terminal, solo app, con foto obligatoria (choferes) y sin registro de asistencia (Dirección).
+- **Turnos:** oficina, producción matutino, producción vespertino y almacén.
+- **Asistencia:** 45 días con puntuales, retardos, faltas, salidas omitidas y registros fuera de área.
+- **Solicitudes:** pendientes en cada nivel, aprobadas, rechazadas, personas de vacaciones hoy y permiso por horas.
+- **Otros:** incapacidad vigente, comisión, apoyo en otra sucursal, delegación de aprobaciones, visitas, documentos vencidos y por vencer, cumpleaños próximos y dos ingresos recientes con expediente incompleto.
+
+La verificación facial está disponible, pero nadie tiene rostro registrado: se da de alta en vivo desde **Perfil** y RH la aprueba.
+
+## Datos al día
+
+Con `Demo__Activa=true` en `backend/WowTime.Api/.env`, cada 10 minutos se completan las checadas y visitas ficticias que falten. Así la demo no envejece aunque pasen los días. Solo actúa sobre esta empresa.
+
+`colaborador@` y `supervisor@` quedan sin checar hasta las 22:00, para registrar su entrada en vivo. Las solicitudes no se renuevan solas: para eso se recarga la demo.
+
+## Antes de presentar
+
+- **Checar con el teléfono requiere HTTPS.** En `http://localhost:5173` la ubicación y la cámara funcionan; en `http://<IP>:5173` el navegador las bloquea.
+- **Geocerca:** si quien presenta no está cerca del Corporativo Monterrey (Av. Constitución 400), el sistema pedirá una justificación por estar fuera del área. Se puede cambiar la ubicación de la sucursal en Configuración.
+
+## Volver a los datos reales
+
+En `backend/WowTime.Api/.env`:
+
+```
+ConnectionStrings__Default=...Database=wowtime_inova...
+Integracion__InovaOS__Activa=true
+Integracion__InovaOS__MigrarCadaHora=true
+Demo__Activa=false
+```
+
+Después, reiniciar con `.\iniciar.ps1` (sin `-Demo`).

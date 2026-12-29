@@ -32,7 +32,7 @@ const f = reactive({
   pin: '', crearUsuario: true,
   esquema: {
     modalidad: 'Presencial' as Modalidad, centroBaseSucursalId: (s.sucursalId ?? null) as number | null,
-    diasOficina: [1, 2, 3, 4, 5] as number[], diasRemotos: [] as number[], registroPermitido: 'TerminalYApp' as Registro, requiereFoto: false
+    diasOficina: [1, 2, 3, 4, 5] as number[], diasRemotos: [] as number[], registroPermitido: 'TerminalYApp' as Registro, requiereFoto: false, requiereRostro: false
   }
 })
 const nombreActual = ref('')
@@ -93,7 +93,7 @@ async function cargarFicha() {
     })
     f.esquema = {
       modalidad: e.modalidad, centroBaseSucursalId: e.centroBaseSucursalId ?? l.sucursalId, diasOficina: [...(e.diasOficina ?? [])],
-      diasRemotos: [...(e.diasRemotos ?? [])], registroPermitido: e.registroPermitido, requiereFoto: !!e.requiereFoto
+      diasRemotos: [...(e.diasRemotos ?? [])], registroPermitido: e.registroPermitido, requiereFoto: !!e.requiereFoto, requiereRostro: !!e.requiereRostro
     }
     sucursalPrevia = l.sucursalId; areaPrevia = l.areaId
     nombreActual.value = c.nombre
@@ -437,6 +437,7 @@ const err = (k: string) => errores.value[k]
             </div>
           </div>
           <label class="casilla"><input v-model="f.esquema.requiereFoto" type="checkbox" />Requiere foto de evidencia al registrar asistencia</label>
+          <label class="casilla"><input v-model="f.esquema.requiereRostro" type="checkbox" data-prueba="requiere-rostro" />Requiere verificación facial al registrar desde la app</label>
         </div>
       </section>
 

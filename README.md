@@ -46,7 +46,11 @@ Además: modo quiosco de asistencia (`/quiosco`), control de acceso de visitante
 
    Sin PowerShell: `cd backend/WowTime.Api && dotnet run -- semilla --reiniciar && dotnet run` y, en otra terminal, `cd frontend && npm ci && npm run dev`.
 
-## Usuarios de demostración
+## Demostración
+
+`.\iniciar.ps1 -Demo` carga una empresa ficticia de 50 personas con todos los departamentos y perfiles, y la mantiene al día. Cuentas, casos incluidos y cómo volver a los datos reales: [docs/DEMO.md](docs/DEMO.md).
+
+## Usuarios de la semilla de pruebas (`-Semilla`)
 
 > Solo para demostración. Todos usan la contraseña **`WowTime2026!`**. No los uses en producción: borra la base o cambia las contraseñas.
 
@@ -86,6 +90,7 @@ cd frontend; npx playwright test --config playwright.capturas.config.ts
 
 - [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md): pantallas, reglas, modelo de datos y API.
 - [docs/DECISIONES.md](docs/DECISIONES.md): stack y decisiones propias.
+- [docs/DEMO.md](docs/DEMO.md): empresa de demostración, cuentas y casos.
 - [docs/DESPLIEGUE.md](docs/DESPLIEGUE.md): IIS, Vercel, HTTPS, CORS, respaldos y tareas programadas.
 - [docs/PROGRESO.md](docs/PROGRESO.md): lista de control por módulo.
 - [docs/BLOQUEOS.md](docs/BLOQUEOS.md): dependencias externas y sus sustitutos.

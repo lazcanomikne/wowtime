@@ -15,6 +15,8 @@ export default defineConfig({
     timezoneId: 'America/Monterrey',
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
+    // Cámara simulada para la verificación facial (e2e/rostro.spec.ts)
+    launchOptions: { args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] },
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 960 } } }],
   webServer: [

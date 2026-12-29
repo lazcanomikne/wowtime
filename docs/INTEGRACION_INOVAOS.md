@@ -238,7 +238,7 @@ Con IIS, la importación cada 15 minutos también se puede registrar en el Progr
 
 ### Pendiente para el corte (requiere tu visto bueno)
 
-1. **Correos de RH:** definir `Integracion__InovaOS__CorreosRh` y volver a migrar. Hoy el rol RH cae en Dirección General.
+1. **Correos de RH (decidido el 2026-11-17):** `Integracion__InovaOS__CorreosRh` queda vacío y el rol Recursos Humanos lo tiene Dirección General. Si después se asigna a otras personas, se hace en Configuración → Usuarios o llenando la variable y volviendo a migrar.
 2. **Ruta de aprobación:**
    - Las solicitudes nuevas siguen las reglas de WOW! Time: supervisor directo → RH, o gerente → RH para quien tiene reportes.
    - InovaOS subía por la cadena de jefes. Si se quiere igual, se cambia en Configuración → Reglas de aprobación.

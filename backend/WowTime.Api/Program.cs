@@ -37,8 +37,10 @@ builder.Services.AddScoped<ServicioSaldos>();
 builder.Services.AddScoped<MotorAprobaciones>();
 builder.Services.AddScoped<ServicioSolicitudes>();
 builder.Services.AddScoped<ServicioAsistencia>();
+builder.Services.AddScoped<ServicioRostro>();
 builder.Services.AddScoped<TareasProgramadas>();
 builder.Services.AddScoped<Semilla>();
+builder.Services.AddScoped<SemillaEmpresa>();
 builder.Services.AddHostedService<TrabajadorTareas>();
 builder.Services.AddScoped<WowTime.Api.Services.Integracion.IOrigenInova, WowTime.Api.Services.Integracion.SqlOrigenInova>();
 builder.Services.AddScoped<WowTime.Api.Services.Integracion.MigradorInova>();
@@ -141,14 +143,27 @@ if (args.Contains("migrar-inovaos") || args.Contains("importar-checadas"))
     return;
 }
 
-// Comandos de consola: migrar, semilla
-if (args.Contains("migrar") || args.Contains("semilla"))
+// Comandos de consola: migrar, semilla (empresa de limpieza, la usan las pruebas) y demo (empresa de 50 personas)
+if (args.Contains("migrar") || args.Contains("semilla") || args.Contains("demo"))
 {
     using var scope = app.Services.CreateScope();
     var db = scope.ServiceProvider.GetRequiredService<AppDb>();
     await db.Database.MigrateAsync();
     Console.WriteLine("Migraciones aplicadas.");
-    if (args.Contains("semilla"))
+    // Nunca cargar datos ficticios sobre una base con información real migrada de InovaOS
+    if ((args.Contains("semilla") || args.Contains("demo")) && cfg.GetConnectionString("Default") != cfg.GetConnectionString("Pruebas")
+        && await db.Colaboradores.AnyAsync(c => c.OrigenId != null))
+    {
+        Console.Error.WriteLine("Esta base tiene datos reales migrados de InovaOS; no se borró nada. Apunta ConnectionStrings__Default a la base de demostración (wowtime).");
+        Environment.ExitCode = 1;
+        return;
+    }
+    if (args.Contains("demo"))
+    {
+        await scope.ServiceProvider.GetRequiredService<SemillaEmpresa>().Cargar(args.Contains("--reiniciar"));
+        Console.WriteLine("Empresa de demostración cargada: 50 colaboradores.");
+    }
+    else if (args.Contains("semilla"))
     {
         await scope.ServiceProvider.GetRequiredService<Semilla>().Cargar(args.Contains("--reiniciar"));
         Console.WriteLine("Datos de demostración cargados.");
