@@ -61,9 +61,9 @@ const hay = () => r.value && (r.value.colaboradores?.length || r.value.reportes?
 <style scoped>
 .buscador { position: relative; width: 100%; max-width: 420px; }
 .caja { display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 14px; border: 1px solid var(--gris-200); border-radius: 10px; background: var(--gris-50); color: var(--texto-3); }
-.caja:focus-within { border-color: var(--verde); background: #fff; }
+.caja:focus-within { border-color: var(--verde); background: var(--blanco); }
 .caja input { border: 0; background: none; outline: none; flex: 1; font-size: 15px; color: var(--titulo); min-width: 0; }
-.res { position: absolute; top: calc(100% + 6px); left: 0; right: 0; min-width: 340px; background: #fff; border: 1px solid var(--gris-200); border-radius: 12px; box-shadow: var(--sombra-m); padding: 6px; z-index: 90; max-height: 460px; overflow-y: auto; }
+.res { position: absolute; top: calc(100% + 6px); left: 0; right: 0; min-width: 340px; background: var(--blanco); border: 1px solid var(--gris-200); border-radius: 12px; box-shadow: var(--sombra-m); padding: 6px; z-index: 90; max-height: 460px; overflow-y: auto; }
 .grupo { font-size: 12px; font-weight: 600; color: var(--texto-3); text-transform: uppercase; letter-spacing: .04em; padding: 8px 10px 4px; }
 .op { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; border: 0; background: none; border-radius: 8px; text-align: left; color: var(--titulo); }
 .op:hover { background: var(--gris-100); }

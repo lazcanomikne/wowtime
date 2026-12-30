@@ -1154,6 +1154,9 @@ namespace WowTime.Api.Data.Migraciones
                     b.Property<string>("Mensaje")
                         .HasColumnType("text");
 
+                    b.Property<bool>("PushPendiente")
+                        .HasColumnType("boolean");
+
                     b.Property<string>("Tipo")
                         .IsRequired()
                         .HasColumnType("text");
@@ -1169,6 +1172,9 @@ namespace WowTime.Api.Data.Migraciones
 
                     b.HasIndex("ClaveUnica")
                         .IsUnique();
+
+                    b.HasIndex("PushPendiente")
+                        .HasFilter("\"PushPendiente\"");
 
                     b.HasIndex("UsuarioId", "Leida");
 
@@ -1859,6 +1865,51 @@ namespace WowTime.Api.Data.Migraciones
                     b.ToTable("Sucursales");
                 });
 
+            modelBuilder.Entity("WowTime.Api.Domain.SuscripcionPush", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Auth")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("CreadaEn")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Dispositivo")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Endpoint")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("P256dh")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("SesionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("UltimoEnvio")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("UsuarioId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Endpoint")
+                        .IsUnique();
+
+                    b.HasIndex("UsuarioId");
+
+                    b.ToTable("SuscripcionesPush");
+                });
+
             modelBuilder.Entity("WowTime.Api.Domain.TipoDocumento", b =>
                 {
                     b.Property<int>("Id")
@@ -1991,11 +2042,20 @@ namespace WowTime.Api.Data.Migraciones
                     b.Property<DateTime>("CreadoEn")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<string>("Dispositivo")
+                        .HasColumnType("text");
+
                     b.Property<DateTime>("Expira")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("InicioSesion")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<DateTime?>("RevocadoEn")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("SesionId")
+                        .HasColumnType("uuid");
 
                     b.Property<string>("TokenHash")
                         .IsRequired()
@@ -2008,6 +2068,8 @@ namespace WowTime.Api.Data.Migraciones
 
                     b.HasIndex("TokenHash")
                         .IsUnique();
+
+                    b.HasIndex("UsuarioId", "SesionId");
 
                     b.ToTable("TokensRenovacion");
                 });
@@ -2117,6 +2179,12 @@ namespace WowTime.Api.Data.Migraciones
                     b.Property<bool>("Activo")
                         .HasColumnType("boolean");
 
+                    b.PrimitiveCollection<string[]>("AvisosSilenciados")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("text[]")
+                        .HasDefaultValueSql("'{}'");
+
                     b.Property<int?>("ColaboradorId")
                         .HasColumnType("integer");
 
@@ -2154,6 +2222,12 @@ namespace WowTime.Api.Data.Migraciones
                     b.PrimitiveCollection<int[]>("Sucursales")
                         .IsRequired()
                         .HasColumnType("integer[]");
+
+                    b.Property<string>("Tema")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("text")
+                        .HasDefaultValue("auto");
 
                     b.Property<DateTime?>("UltimoAcceso")
                         .HasColumnType("timestamp with time zone");
@@ -2469,6 +2543,17 @@ namespace WowTime.Api.Data.Migraciones
                     b.Navigation("Colaborador");
 
                     b.Navigation("TipoPermiso");
+                });
+
+            modelBuilder.Entity("WowTime.Api.Domain.SuscripcionPush", b =>
+                {
+                    b.HasOne("WowTime.Api.Domain.Usuario", "Usuario")
+                        .WithMany()
+                        .HasForeignKey("UsuarioId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Usuario");
                 });
 
             modelBuilder.Entity("WowTime.Api.Domain.Usuario", b =>

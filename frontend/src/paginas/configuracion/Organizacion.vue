@@ -327,12 +327,12 @@ const tiposTexto = (t: string[]) => t.map(x => TIPOS.find(y => y.v === x)?.t.toL
 <style scoped>
 .org { display: flex; flex-direction: column; gap: 18px; }
 .encabezado { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
-@media (max-width: 1400px) { .encabezado { flex-wrap: wrap; } }
+@media (max-width: 1500px) { .encabezado { flex-wrap: wrap; } }
 .encabezado .titulo-pagina { font-size: 38px; white-space: nowrap; }
 .acciones { gap: 12px; flex-shrink: 0; }
 .alto { height: 46px; font-size: 16px; padding: 0 16px; }
 .sel-suc, .menu-wrap { position: relative; }
-.menu { position: absolute; top: calc(100% + 6px); left: 0; background: #fff; border: 1px solid var(--gris-200); border-radius: 12px; box-shadow: var(--sombra-m); padding: 6px; min-width: 200px; z-index: 40; }
+.menu { position: absolute; top: calc(100% + 6px); left: 0; background: var(--blanco); border: 1px solid var(--gris-200); border-radius: 12px; box-shadow: var(--sombra-m); padding: 6px; min-width: 200px; z-index: 40; }
 .menu.derecha { left: auto; right: 0; }
 .menu button { display: flex; gap: 10px; align-items: center; width: 100%; padding: 9px 12px; border: 0; background: none; border-radius: 8px; text-align: left; font-size: 14.5px; color: var(--titulo); }
 .menu button:hover { background: var(--gris-100); }
@@ -366,8 +366,8 @@ const tiposTexto = (t: string[]) => t.map(x => TIPOS.find(y => y.v === x)?.t.toL
 .dele :deep(.persona .sub) { font-size: 11.5px; }
 .dele .p { gap: 6px; }
 .nw { white-space: nowrap; }
-.alerta-est { display: flex; align-items: center; gap: 18px; background: #fdeef0; border: 1px solid #f7c9cf; border-radius: 12px; padding: 20px 22px; }
-.alerta-est .ico { width: 58px; height: 58px; border-radius: 50%; background: #fcd9dd; color: #e1262c; display: grid; place-items: center; flex-shrink: 0; }
+.alerta-est { display: flex; align-items: center; gap: 18px; background: var(--tinte-rojo-1); border: 1px solid var(--rojo-borde); border-radius: 12px; padding: 20px 22px; }
+.alerta-est .ico { width: 58px; height: 58px; border-radius: 50%; background: var(--tinte-rojo-1); color: var(--rojo-texto); display: grid; place-items: center; flex-shrink: 0; }
 .alerta-est b { font-size: 18px; color: var(--titulo); }
 .alerta-est p { font-size: 14.5px; color: var(--texto-2); margin-top: 4px; }
 .alerta-est .btn { height: 44px; padding: 0 26px; font-size: 16px; }
@@ -381,6 +381,6 @@ const tiposTexto = (t: string[]) => t.map(x => TIPOS.find(y => y.v === x)?.t.toL
 .resultado { margin-top: 16px; display: flex; flex-direction: column; gap: 10px; }
 .num-paso { width: 28px; height: 28px; border-radius: 50%; background: var(--verde-claro); color: var(--verde-texto); display: grid; place-items: center; font-weight: 700; flex-shrink: 0; }
 .sin { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--gris-100); flex-wrap: wrap; }
-@media (max-width: 1300px) { .rejilla { grid-template-columns: 1fr; } }
+@media (max-width: 1450px) { .rejilla { grid-template-columns: 1fr; } }
 @media (max-width: 760px) { .regla { grid-template-columns: 30px 1fr auto; } .regla .pasos { grid-column: 1 / -1; order: 5; } .flujos { grid-template-columns: 1fr; } .encabezado .titulo-pagina { font-size: 28px; } }
 </style>

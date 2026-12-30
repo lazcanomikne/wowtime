@@ -15,7 +15,7 @@ interface Fila { id: number; nombre: string; empresaMotivo: string; fechaLocal: 
 
 const s = useSesion()
 const esMovil = useEsMovil()
-const conEncabezadoMovil = computed(() => esMovil.value && !s.esGestion)
+const conEncabezadoMovil = computed(() => esMovil.value)
 const FILTROS = [
   { v: '', t: 'Todos' }, { v: 'Esperado', t: 'Esperados' }, { v: 'Dentro', t: 'Dentro' }, { v: 'Salio', t: 'Salieron' }, { v: 'Vencida', t: 'Vencidas' }, { v: 'Cancelada', t: 'Cancelados' }
 ]
@@ -86,7 +86,7 @@ useEventos(t => { if (t === 'visitante') lista.cargar(true) })
 .filtro.activo { background: var(--verde-claro); border-color: var(--verde-borde); color: var(--verde-texto); font-weight: 650; }
 .lista { display: flex; flex-direction: column; gap: 10px; }
 .invitado { display: flex; align-items: center; gap: 14px; padding: 12px 14px; border: 1px solid var(--gris-200); border-radius: var(--radio); color: var(--titulo); text-decoration: none !important; min-width: 0; }
-.invitado:hover { background: #fafbfd; border-color: var(--gris-300); }
+.invitado:hover { background: var(--gris-50); border-color: var(--gris-300); }
 .textos { min-width: 0; }
 .textos b { display: block; font-size: 15.5px; }
 .textos small { display: block; font-size: 13.5px; color: var(--texto-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

@@ -153,6 +153,6 @@ async function alternar(x: Dispositivo) {
 .tipo small { font-size: 13px; color: var(--texto-3); }
 .tipo.sel { border-color: var(--verde); background: var(--verde-suave); color: var(--verde-texto); box-shadow: 0 0 0 1px var(--verde); }
 .instrucciones { align-items: flex-start; }
-.instrucciones code { background: #fff; padding: 1px 6px; border-radius: 4px; }
+.instrucciones code { background: var(--blanco); padding: 1px 6px; border-radius: 4px; }
 .err { font-size: 14px; color: var(--rojo-texto); padding: 10px 14px; }
 </style>

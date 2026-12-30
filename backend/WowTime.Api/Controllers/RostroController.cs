@@ -92,14 +92,20 @@ public class RostroController : ApiBase
         return r;
     }
 
+    /// <summary>Cierra las checadas hechas con este registro mientras estaba en revisión. Devuelve cuántas fueron.</summary>
+    private Task<int> ResolverChecadas(RostroColaborador r, bool verificado) => Db.Registros
+        .Where(x => x.ColaboradorId == r.ColaboradorId && x.SimilitudRostro != null && x.RostroVerificado == null && x.FechaHora >= r.ConsentimientoEn)
+        .ExecuteUpdateAsync(u => u.SetProperty(x => x.RostroVerificado, verificado));
+
     /// <summary>Aprueba el registro facial después de confirmar que la foto es de la persona.</summary>
     [HttpPost("colaboradores/{id:int}/rostro/aprobar"), Permiso(Permisos.ColaboradoresEditar)]
     public async Task<object> Aprobar(int id)
     {
         var r = await Pendiente(id);
         r.Estado = EstadoRostro.Aprobado; r.RevisadoPorUsuarioId = Yo.UsuarioId; r.RevisadoEn = Reloj.Ahora;
+        await ResolverChecadas(r, true);
         Bitacora.Registrar(id, "seguridad", "Registro facial aprobado", $"Aprobado por {Yo.Nombre}");
-        await Svc<Notificador>().EnviarAColaborador(id, "rostro_aprobado", "Tu registro facial fue aprobado", "Ya puedes registrar tu asistencia con verificación facial.", "/perfil#rostro");
+        await Svc<Notificador>().EnviarAColaborador(id, "rostro_aprobado", "Tu registro facial fue aprobado", "Tus checadas con reconocimiento facial quedan verificadas.", "/perfil#rostro");
         await Db.SaveChangesAsync();
         return Dto(r);
     }
@@ -115,7 +121,8 @@ public class RostroController : ApiBase
         if (r.FotoArchivoId is int f) await Rostros.BorrarFoto(f);
         r.FotoArchivoId = null; r.Descriptor = [];
         r.Estado = EstadoRostro.Rechazado; r.RevisadoPorUsuarioId = Yo.UsuarioId; r.RevisadoEn = Reloj.Ahora; r.MotivoRechazo = d.Motivo.Trim();
-        Bitacora.Registrar(id, "seguridad", "Registro facial rechazado", $"{Yo.Nombre}: {r.MotivoRechazo}");
+        var sinVerificar = await ResolverChecadas(r, false);
+        Bitacora.Registrar(id, "seguridad", "Registro facial rechazado", $"{Yo.Nombre}: {r.MotivoRechazo}{(sinVerificar > 0 ? $" · {sinVerificar} checadas quedaron como no verificadas" : "")}");
         await Svc<Notificador>().EnviarAColaborador(id, "rostro_rechazado", "Tu registro facial fue rechazado", r.MotivoRechazo, "/perfil#rostro");
         await Db.SaveChangesAsync();
         return Dto(r);

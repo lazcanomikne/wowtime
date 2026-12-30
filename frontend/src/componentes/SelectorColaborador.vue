@@ -60,7 +60,7 @@ onBeforeUnmount(() => document.removeEventListener('mousedown', fuera))
 .txt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .quitar { color: var(--texto-3); display: grid; place-items: center; width: 26px; height: 26px; border-radius: 6px; }
 .quitar:hover { background: var(--gris-100); }
-.lista { position: absolute; z-index: 50; top: calc(100% + 4px); left: 0; right: 0; background: #fff; border: 1px solid var(--gris-200); border-radius: 10px; box-shadow: var(--sombra-m); max-height: 300px; overflow-y: auto; padding: 4px; }
+.lista { position: absolute; z-index: 50; top: calc(100% + 4px); left: 0; right: 0; background: var(--blanco); border: 1px solid var(--gris-200); border-radius: 10px; box-shadow: var(--sombra-m); max-height: 300px; overflow-y: auto; padding: 4px; }
 .op { display: flex; gap: 10px; align-items: center; width: 100%; padding: 8px 10px; border: 0; background: none; border-radius: 8px; text-align: left; font-size: 14px; }
 .op:hover { background: var(--gris-100); }
 </style>

@@ -102,13 +102,13 @@ async function leerTodas() {
 .item { display: flex; align-items: flex-start; gap: 14px; width: 100%; padding: 14px 10px; border: 0; border-bottom: 1px solid var(--gris-200); background: none; text-align: left; border-radius: 0; color: inherit; }
 .item:hover { background: var(--gris-50); }
 .item.nueva { background: var(--verde-suave); }
-.item.nueva:hover { background: #e7f8ee; }
+.item.nueva:hover { background: var(--tinte-verde-2); }
 .ico { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0; }
 .ico.azul { background: var(--azul-claro); color: var(--azul); }
 .ico.verde { background: var(--verde-claro); color: var(--verde-texto); }
 .ico.rojo { background: var(--rojo-claro); color: var(--rojo-texto); }
 .ico.ambar { background: var(--ambar-claro); color: var(--ambar); }
-.ico.naranja { background: var(--naranja-claro); color: #c4520a; }
+.ico.naranja { background: var(--naranja-claro); color: var(--naranja-texto); }
 .textos { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
 .titulo { font-weight: 650; color: var(--titulo); }
 .item:not(.nueva) .titulo { font-weight: 500; }

@@ -55,7 +55,7 @@ onBeforeUnmount(cerrar)
 
 <style scoped>
 .puntos { width: 34px; height: 34px; }
-.menu-acciones { position: fixed; z-index: 250; width: 220px; background: #fff; border: 1px solid var(--gris-200); border-radius: 12px; box-shadow: var(--sombra-m); padding: 6px; }
+.menu-acciones { position: fixed; z-index: 14100; width: 220px; background: var(--blanco); border: 1px solid var(--gris-200); border-radius: 12px; box-shadow: var(--sombra-m); padding: 6px; }
 .op { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; border-radius: 8px; border: 0; background: none; color: var(--titulo); font-size: 14.5px; text-align: left; }
 .op:hover { background: var(--gris-100); }
 .op.peligro { color: var(--rojo-texto); }

@@ -60,16 +60,16 @@ const hora12 = (h: string) => h.replace(/^0/, '')
 <style scoped>
 .grafica { position: relative; width: 100%; }
 svg { width: 100%; height: 196px; display: block; overflow: visible; }
-.rej { stroke: #e9edf2; stroke-width: 1; }
-.rej.v { stroke: #f1f4f7; }
-.base { stroke: #cfd6df; }
-.ejeY { font-size: 11px; fill: #6b7385; text-anchor: end; }
-.ejeX { font-size: 11px; fill: #6b7385; text-anchor: middle; }
+.rej { stroke: var(--gris-200); stroke-width: 1; }
+.rej.v { stroke: var(--gris-200); }
+.base { stroke: var(--gris-300); }
+.ejeY { font-size: 11px; fill: var(--texto-3); text-anchor: end; }
+.ejeX { font-size: 11px; fill: var(--texto-3); text-anchor: middle; }
 .linea { fill: none; stroke: #0ca47c; stroke-width: 2.6; stroke-linecap: round; }
 .punto { fill: #0ca47c; stroke: #fff; stroke-width: 1.5; transition: r .15s; }
 .punto.act { stroke-width: 2.5; }
 .guia { stroke: #0ca47c; stroke-width: 1.2; stroke-dasharray: 4 4; }
-.globo { position: absolute; transform: translate(12px, -110%); background: #fff; border: 1px solid var(--gris-200); box-shadow: var(--sombra); border-radius: 8px; padding: 7px 11px; font-size: 12.5px; color: var(--texto-2); white-space: nowrap; pointer-events: none; display: flex; flex-direction: column; line-height: 1.35; }
+.globo { position: absolute; transform: translate(12px, -110%); background: var(--blanco); border: 1px solid var(--gris-200); box-shadow: var(--sombra); border-radius: 8px; padding: 7px 11px; font-size: 12.5px; color: var(--texto-2); white-space: nowrap; pointer-events: none; display: flex; flex-direction: column; line-height: 1.35; }
 .globo b { color: var(--titulo); font-weight: 650; }
 .globo.abajo { transform: translate(12px, 10px); }
 .sin-datos { position: absolute; inset: 0; display: grid; place-items: center; color: var(--texto-3); font-size: 14px; }

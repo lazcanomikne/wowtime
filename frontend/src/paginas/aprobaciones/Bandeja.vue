@@ -28,7 +28,7 @@ const ui = useUi()
 const route = useRoute()
 const esMovil = useEsMovil()
 const { ocupado, ejecutar } = useAccion()
-const conEncabezadoMovil = computed(() => esMovil.value && !s.esGestion)
+const conEncabezadoMovil = computed(() => esMovil.value)
 const yo = computed(() => s.me?.colaborador?.id ?? null)
 
 const TIPOS = [
@@ -303,7 +303,7 @@ async function terminar(d: Delegacion) {
 .acciones { gap: 8px; flex-wrap: nowrap; }
 
 .tarjetas { display: flex; flex-direction: column; gap: 12px; }
-.solicitud { border: 1px solid var(--gris-200); border-radius: var(--radio); padding: 14px; display: flex; flex-direction: column; gap: 12px; background: #fff; }
+.solicitud { border: 1px solid var(--gris-200); border-radius: var(--radio); padding: 14px; display: flex; flex-direction: column; gap: 12px; background: var(--blanco); }
 .solicitud.resaltada { border-color: var(--verde); box-shadow: 0 0 0 3px rgba(10, 170, 74, .14); }
 .datos-mini { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; background: var(--gris-50); border-radius: var(--radio-s); padding: 10px 12px; }
 .datos-mini small { display: block; font-size: 12px; color: var(--texto-3); }

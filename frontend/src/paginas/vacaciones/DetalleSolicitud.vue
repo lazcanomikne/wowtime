@@ -30,7 +30,7 @@ const ui = useUi()
 const esMovil = useEsMovil()
 const { ocupado, ejecutar } = useAccion()
 const id = computed(() => Number(route.params.id))
-const conEncabezadoMovil = computed(() => esMovil.value && !s.esGestion)
+const conEncabezadoMovil = computed(() => esMovil.value)
 
 const { datos: d, cargando, error, cargar } = useCarga(() => api.get<Detalle>(`/solicitudes/${id.value}`))
 useEventos((tipo, x) => { if (tipo === 'solicitud' && (!x || x.id === id.value)) cargar(true) })
@@ -280,7 +280,7 @@ async function cancelar() {
 .acciones { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 
 .pasos { list-style: none; margin: 0; padding: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 28px; }
-.paso { position: relative; border: 1px solid var(--gris-200); border-radius: var(--radio); padding: 14px; background: #fff; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.paso { position: relative; border: 1px solid var(--gris-200); border-radius: var(--radio); padding: 14px; background: var(--blanco); display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .paso.actual { border-color: var(--verde-borde); box-shadow: 0 0 0 3px var(--verde-suave); }
 .paso.enespera, .paso.omitido { background: var(--gris-50); }
 .paso-cab { display: flex; align-items: center; gap: 10px; }
@@ -302,7 +302,7 @@ async function cancelar() {
 .evento:last-child { padding-bottom: 0; }
 .evento::before { content: ''; position: absolute; left: 6px; top: 16px; bottom: 0; width: 2px; background: var(--gris-200); }
 .evento:last-child::before { display: none; }
-.punto-linea { width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 3px solid var(--verde); flex-shrink: 0; margin-top: 3px; position: relative; z-index: 1; }
+.punto-linea { width: 14px; height: 14px; border-radius: 50%; background: var(--blanco); border: 3px solid var(--verde); flex-shrink: 0; margin-top: 3px; position: relative; z-index: 1; }
 .evento-titulo { font-size: 14.5px; color: var(--titulo); }
 .evento-detalle { font-size: 14px; color: var(--texto-2); overflow-wrap: anywhere; }
 

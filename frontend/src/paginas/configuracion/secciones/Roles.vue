@@ -108,7 +108,7 @@ async function guardarTodos() { for (const r of pendientes.value) await guardar(
 .matriz th.rol, .matriz td.celda { text-align: center; min-width: 118px; }
 .cab-rol { display: flex; flex-direction: column; align-items: center; gap: 2px; color: var(--titulo); font-weight: 650; }
 .cab-rol small { font-weight: 400; font-size: 12px; }
-.permiso { min-width: 260px; position: sticky; left: 0; background: #fff; z-index: 1; }
+.permiso { min-width: 260px; position: sticky; left: 0; background: var(--blanco); z-index: 1; }
 th.permiso { background: var(--gris-100); }
 .clave { font-size: 12px; color: var(--texto-3); }
 .grupo td { background: var(--gris-50); font-weight: 700; color: var(--texto-2); font-size: 13px; text-transform: uppercase; letter-spacing: .04em; padding: 8px 12px; }

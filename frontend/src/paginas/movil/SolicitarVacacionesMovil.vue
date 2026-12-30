@@ -63,8 +63,8 @@ async function enviar() {
     <EncabezadoMovil titulo="Solicitar vacaciones" />
     <div class="cuerpo">
       <div class="saldo">
-        <Icono n="calendario" :t="32" :g="1.8" />
-        <div><b>{{ num(saldo?.disponibles ?? s.me?.saldo?.disponibles, 1) }} días disponibles</b><span>Saldo actual</span></div>
+        <div class="crecer"><span>Tu saldo de vacaciones</span><b>{{ num(saldo?.disponibles ?? s.me?.saldo?.disponibles, 1) }} <small>días disponibles</small></b></div>
+        <span class="palma"><Icono n="palmera" :t="30" :g="1.8" /></span>
       </div>
 
       <div v-if="s.me?.colaborador?.sinSupervisor" class="caja-alerta aviso"><Icono n="alerta" :t="20" />No tienes un supervisor asignado; no puedes enviar solicitudes. Recursos Humanos ya fue notificado.</div>
@@ -104,11 +104,13 @@ async function enviar() {
 
 <style scoped>
 .sv { min-height: 100%; background: var(--fondo); }
-.cuerpo { padding: 14px; display: flex; flex-direction: column; gap: 12px; max-width: 560px; margin: 0 auto; }
-.saldo { display: flex; align-items: center; gap: 14px; background: var(--verde-claro); border-radius: 12px; padding: 14px 16px; color: var(--verde-osc); }
-.saldo b { display: block; font-size: 18px; color: var(--verde-texto); }
-.saldo span { font-size: 13.5px; color: var(--verde-texto); }
-.cal { padding: 10px 6px; }
+.cuerpo { padding: 14px 16px; display: flex; flex-direction: column; gap: 14px; max-width: 560px; margin: 0 auto; }
+.saldo { display: flex; align-items: center; gap: 14px; background: linear-gradient(135deg, #0c8f4e, #057a45); border-radius: 26px; padding: 18px 20px; color: #fff; box-shadow: 0 14px 30px -12px rgba(6, 138, 73, .6); }
+.saldo b { display: block; font-size: 36px; font-weight: 780; letter-spacing: -.035em; line-height: 1.15; }
+.saldo small { font-size: 15px; font-weight: 550; letter-spacing: 0; }
+.saldo span { font-size: 13.5px; }
+.saldo .palma { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, .18); }
+.cal { padding: 14px 10px; }
 .resumen { display: flex; gap: 14px; align-items: flex-start; padding: 14px 16px; }
 .avion { color: var(--verde-osc); margin-top: 2px; }
 .resumen b { display: block; font-size: 16px; color: var(--titulo); }
@@ -117,7 +119,7 @@ async function enviar() {
 .validaciones { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .validaciones li { display: flex; gap: 8px; align-items: center; font-size: 13.5px; padding: 8px 12px; border-radius: 8px; }
 .validaciones .error { background: var(--rojo-claro); color: var(--rojo-texto); }
-.validaciones .aviso { background: var(--ambar-claro); color: #8a5a0b; }
+.validaciones .aviso { background: var(--ambar-claro); color: var(--ambar-texto); }
 .mas-op { display: flex; align-items: center; gap: 10px; background: none; border: 0; color: var(--texto-2); font-size: 14px; padding: 4px 2px; }
 .mas-op .icono:last-child { margin-left: auto; }
 .ruta { display: flex; justify-content: center; align-items: center; gap: 8px; color: var(--texto-2); font-size: 14px; }

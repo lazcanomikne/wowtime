@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Inicio móvil (App_Movil.png, vista 1): saludo, botón de registro, jornada del día, accesos rápidos y estado.
+// Inicio en celular: saludo, jornada con botón de registro, accesos rápidos, saldo y pendientes.
 import { computed, onMounted, ref } from 'vue'
 import Icono from '@/componentes/Icono.vue'
 import Avatar from '@/componentes/Avatar.vue'
@@ -7,8 +7,7 @@ import Campana from '@/layout/Campana.vue'
 import { api } from '@/api'
 import { useSesion } from '@/stores/sesion'
 import { useRelojServidor } from '@/utils/reloj'
-import { fechaLarga, hora, num, primerNombre, saludo } from '@/utils/formato'
-import logoOscuro from '@/assets/marca/logo-oscuro.svg'
+import { fechaLarga, fechaMedia, hora, num, primerNombre, saludo } from '@/utils/formato'
 
 const s = useSesion()
 const jornada = ref<any>(null)
@@ -16,93 +15,104 @@ const porAprobar = ref(0)
 const { ahora, sincronizar } = useRelojServidor()
 
 async function cargar() {
-  try { jornada.value = await api.get('/asistencia/jornada-hoy'); sincronizar(jornada.value.horaServidor) } catch { /* sin conexión: se muestran los últimos datos de la caché */ }
+  // RH y administración pueden no tener ficha de colaborador: no checan
+  if (s.me?.colaborador && s.tiene('asistencia.registrar')) { try { jornada.value = await api.get('/asistencia/jornada-hoy'); sincronizar(jornada.value.horaServidor) } catch { /* sin conexión: se muestran los últimos datos de la caché */ } }
   if (s.tiene('aprobaciones.decidir')) { try { porAprobar.value = (await api.get('/aprobaciones/bandeja')).total } catch { /* nada */ } }
   s.cargar().catch(() => {})
 }
 onMounted(cargar)
 
-const nombre = computed(() => primerNombre(s.me?.colaborador?.nombres?.split(' ').length && s.me?.colaborador?.nombres.includes(' ') ? s.me.colaborador.nombres : s.me?.colaborador?.nombres) || primerNombre(s.me?.nombre))
-const nombres = computed(() => s.me?.colaborador?.nombres ?? primerNombre(s.me?.nombre))
+const nombre = computed(() => primerNombre(s.me?.colaborador?.nombres ?? s.me?.nombre))
 const j = computed(() => jornada.value?.jornada)
 const siguiente = computed(() => jornada.value?.siguiente as 'Entrada' | 'Salida' | null | undefined)
-const textoJornada = computed(() => {
+const lugar = computed(() => {
   if (!j.value) return ''
   if (j.value.ausencia) return j.value.ausencia
   if (j.value.festivo) return `Día festivo · ${j.value.festivo}`
-  const h = j.value.horaEntrada ? ` · ${hora(j.value.horaEntrada)} – ${hora(j.value.horaSalida)}` : ''
-  return `${j.value.modalidad === 'HomeOffice' ? 'Home office' : j.value.lugar}${h}`
+  return j.value.modalidad === 'HomeOffice' ? 'Home office' : j.value.lugar
 })
+const turno = computed(() => (j.value?.horaEntrada && !j.value.ausencia ? `${hora(j.value.horaEntrada)} – ${hora(j.value.horaSalida)}` : ''))
 const estadoOk = computed(() => !jornada.value?.estadoEntrada || jornada.value.estadoEntrada === 'EnHorario')
+
+/** Minutos del día a partir de una hora "HH:mm" o una fecha con hora. */
+const minutos = (v?: string | null) => { const m = v && /(\d{2}):(\d{2})/.exec(v); return m ? Number(m[1]) * 60 + Number(m[2]) : null }
+const avance = computed(() => {
+  const a = minutos(jornada.value?.entrada); const b = minutos(j.value?.horaSalida)
+  if (siguiente.value !== 'Salida' || a === null || b === null || b <= a) return null
+  const n = ahora.value.getHours() * 60 + ahora.value.getMinutes()
+  const llevas = Math.max(0, n - a)
+  return { pct: Math.min(100, Math.round((llevas / (b - a)) * 100)), texto: `Llevas ${Math.floor(llevas / 60)} h ${llevas % 60} min`, fin: `Sales a las ${hora(j.value.horaSalida)}` }
+})
+
+const accesos = computed(() => {
+  const m: { t: string; i: string; r: string }[] = []
+  if (s.me?.colaborador && s.tiene('solicitudes.crear')) m.push({ t: 'Vacaciones', i: 'palmera', r: '/m/vacaciones' }, { t: 'Permiso', i: 'documento', r: '/solicitar-permiso' })
+  if (s.esRecepcion) m.push({ t: 'Acceso', i: 'escanear', r: '/control-acceso' })
+  if (s.esGestion) m.push({ t: 'Resumen', i: 'grafica', r: '/resumen' })
+  if (s.me?.colaborador && s.tiene('visitantes.registrar')) m.push({ t: 'Invitado', i: 'personaMas', r: '/m/invitado' })
+  if (s.tiene('equipo.ver') && !s.esGestion) m.push({ t: 'Mi equipo', i: 'colaboradores', r: '/mi-equipo' })
+  if (m.length < 4 && s.me?.colaborador && s.tiene('expediente.propio')) m.push({ t: 'Expediente', i: 'expedientes', r: '/mi-expediente' })
+  return m.slice(0, 4)
+})
 </script>
 
 <template>
   <div class="inicio-m">
     <header class="cab">
-      <div class="fila-entre top">
-        <img :src="logoOscuro" alt="WOW! Time" class="logo" />
-        <Campana claro />
-      </div>
-      <div class="fila-entre saludo">
-        <div>
-          <h1>{{ saludo(ahora) }},<br>{{ nombres }}</h1>
-          <p>{{ fechaLarga(ahora) }}</p>
-        </div>
-        <RouterLink to="/perfil" class="perfil" aria-label="Perfil">
-          <Avatar :nombre="s.me?.nombre" :iniciales="s.me?.colaborador?.iniciales" :foto="s.me?.colaborador?.fotoUrl" :t="56" tono="verde" />
-          <span class="lema">{{ s.frase('movil_inicio_lema') }} <Icono n="hoja" :t="12" class="hoja" /></span>
+      <div class="fila-entre">
+        <RouterLink to="/perfil" class="quien" aria-label="Perfil">
+          <Avatar :nombre="s.me?.nombre" :iniciales="s.me?.colaborador?.iniciales" :foto="s.me?.colaborador?.fotoUrl" :t="46" tono="verde" />
+          <span><small>{{ saludo(ahora) }}</small><h1>{{ nombre }}</h1></span>
         </RouterLink>
+        <Campana claro class="timbre" />
+      </div>
+      <div class="reloj">
+        <b>{{ hora(ahora) }}</b>
+        <span>{{ fechaLarga(ahora) }}</span>
+      </div>
+      <div v-if="j" class="lugar">
+        <Icono :n="j.modalidad === 'HomeOffice' ? 'hogar' : 'edificio'" :t="17" />{{ lugar }}<template v-if="turno"><i />{{ turno }}</template>
       </div>
     </header>
 
     <div class="cuerpo">
-      <RouterLink v-if="siguiente" to="/m/asistencia" class="registrar" data-prueba="boton-registrar">
-        <Icono n="reloj" :t="44" :g="1.7" />
-        <span class="crecer"><span class="t">Registrar {{ siguiente === 'Entrada' ? 'entrada' : 'salida' }}</span><b>{{ hora(ahora) }}</b></span>
-        <Icono n="derecha" :t="24" />
+      <RouterLink v-if="siguiente" to="/m/asistencia" class="registrar" :class="{ salida: siguiente === 'Salida' }" data-prueba="boton-registrar">
+        <span class="fila-entre">
+          <span class="aro"><Icono :n="j?.requiereRostro ? 'rostro' : siguiente === 'Entrada' ? 'reloj' : 'salir'" :t="28" :g="2" /></span>
+          <span class="crecer"><b>Registrar {{ siguiente === 'Entrada' ? 'entrada' : 'salida' }}</b><small>{{ siguiente === 'Entrada' ? j?.requiereRostro ? 'Toca para escanear tu rostro' : 'Toca para checar con tu ubicación' : `Entraste a las ${hora(jornada.entrada)}` }}</small></span>
+          <span class="ir"><Icono n="flecha" :t="22" :g="2.4" /></span>
+        </span>
+        <span v-if="avance" class="avance"><span class="riel"><span :style="{ width: avance.pct + '%' }" /></span><span class="fila-entre"><small>{{ avance.texto }}</small><small>{{ avance.fin }}</small></span></span>
       </RouterLink>
       <RouterLink v-else-if="jornada" to="/mi-asistencia" class="registrar hecho">
-        <Icono n="checkCirculo" :t="44" :g="1.7" />
-        <span class="crecer"><span class="t">Jornada concluida</span><b>{{ hora(jornada.entrada) }} – {{ hora(jornada.salida) }}</b></span>
-        <Icono n="derecha" :t="24" />
+        <span class="fila-entre">
+          <span class="aro"><Icono n="check" :t="28" :g="2.6" /></span>
+          <span class="crecer"><b>Jornada concluida</b><small>{{ hora(jornada.entrada) }} – {{ hora(jornada.salida) }}</small></span>
+          <Icono n="derecha" :t="22" />
+        </span>
       </RouterLink>
 
-      <div v-if="j" class="jornada">
-        <Icono :n="j.modalidad === 'HomeOffice' ? 'hogar' : 'edificio'" :t="30" class="verde" />
-        <div><span>Hoy trabajas:</span><b>{{ textoJornada }}</b></div>
-      </div>
+      <RouterLink v-if="porAprobar" to="/aprobaciones" class="pendientes">
+        <span class="num">{{ porAprobar }}</span>
+        <span class="crecer"><b>{{ porAprobar === 1 ? 'Solicitud por aprobar' : 'Solicitudes por aprobar' }}</b><small>Tu equipo espera tu respuesta</small></span>
+        <Icono n="derecha" :t="20" />
+      </RouterLink>
 
-      <div class="rapidos">
-        <RouterLink to="/m/vacaciones" class="rapido">
-          <Icono n="palmera" :t="34" :g="1.8" class="verde" />
-          <span class="fila-entre"><b>Solicitar<br>vacaciones</b><Icono n="derecha" :t="20" /></span>
-        </RouterLink>
-        <RouterLink to="/m/invitado" class="rapido">
-          <Icono n="personaMas" :t="34" :g="1.8" class="verde" />
-          <span class="fila-entre"><b>Registrar<br>invitado</b><Icono n="derecha" :t="20" /></span>
-        </RouterLink>
-        <RouterLink v-if="s.tiene('aprobaciones.decidir')" to="/aprobaciones" class="rapido">
-          <Icono n="bandeja" :t="34" :g="1.8" class="verde" />
-          <span class="fila-entre"><b>Por aprobar<br><span class="cuenta">{{ porAprobar }} pendientes</span></b><Icono n="derecha" :t="20" /></span>
-        </RouterLink>
-        <RouterLink v-if="s.esRecepcion" to="/control-acceso" class="rapido">
-          <Icono n="escanear" :t="34" :g="1.8" class="verde" />
-          <span class="fila-entre"><b>Control<br>de acceso</b><Icono n="derecha" :t="20" /></span>
-        </RouterLink>
-      </div>
+      <nav class="accesos" aria-label="Accesos rápidos">
+        <RouterLink v-for="a in accesos" :key="a.r" :to="a.r"><span class="ico"><Icono :n="a.i" :t="27" :g="1.8" /></span>{{ a.t }}</RouterLink>
+      </nav>
 
-      <div class="fila-entre seccion">
-        <h2>Mi asistencia</h2>
-        <RouterLink to="/mi-asistencia" class="det">Ver detalles <Icono n="derecha" :t="16" /></RouterLink>
-      </div>
-      <div class="rapidos">
-        <RouterLink to="/mi-asistencia" class="estado">
-          <span class="circ" :class="estadoOk ? 'ok' : 'warn'"><Icono :n="estadoOk ? 'check' : 'alerta'" :t="22" :g="2.6" /></span>
-          <span><b>{{ jornada?.estado ?? '—' }}</b><small>{{ jornada?.mensaje ?? '' }}</small></span>
+      <div v-if="s.me?.colaborador" class="dos">
+        <RouterLink v-if="s.me?.saldo" to="/m/vacaciones" class="dato">
+          <span class="fila-entre"><span>Vacaciones</span><Icono n="palmera" :t="20" class="verde" /></span>
+          <b>{{ num(s.me.saldo.disponibles, 1) }}</b>
+          <small>días disponibles</small>
+          <small v-if="s.me.saldo.porVencer > 0 && s.me.saldo.fechaLimiteProxima" class="vence">{{ num(s.me.saldo.porVencer, 1) }} vencen el {{ fechaMedia(s.me.saldo.fechaLimiteProxima) }}</small>
         </RouterLink>
-        <RouterLink to="/m/vacaciones" class="estado">
-          <Icono n="calendario" :t="30" :g="1.8" class="verde" />
-          <span><b>{{ num(s.me?.saldo?.disponibles, 1) }} días disponibles</b><small>de vacaciones</small></span>
+        <RouterLink to="/mi-asistencia" class="dato">
+          <span class="fila-entre"><span>Asistencia de hoy</span><span class="luz" :class="estadoOk ? 'ok' : 'warn'" /></span>
+          <b class="txt">{{ jornada?.estado ?? '—' }}</b>
+          <small>{{ jornada?.mensaje ?? '' }}</small>
         </RouterLink>
       </div>
     </div>
@@ -110,36 +120,50 @@ const estadoOk = computed(() => !jornada.value?.estadoEntrada || jornada.value.e
 </template>
 
 <style scoped>
-.inicio-m { min-height: 100%; background: var(--fondo); }
-.cab { background: var(--navy); color: #fff; padding: calc(16px + env(safe-area-inset-top)) 18px 64px; }
-.top { margin-bottom: 18px; }
-.logo { width: 118px; }
-.saludo { align-items: flex-start; }
-h1 { color: #fff; font-size: 24px; font-weight: 600; line-height: 1.25; letter-spacing: -0.01em; }
-.saludo p { color: rgba(255,255,255,.88); font-size: 15px; margin-top: 6px; }
-.perfil { display: flex; flex-direction: column; align-items: center; gap: 6px; text-decoration: none !important; max-width: 96px; }
-.lema { color: rgba(255,255,255,.85); font-size: 9.5px; line-height: 1.2; text-align: center; }
-.hoja { color: var(--verde); }
-.cuerpo { padding: 0 14px 20px; margin-top: -48px; display: flex; flex-direction: column; gap: 12px; }
-.registrar { display: flex; align-items: center; gap: 16px; background: linear-gradient(180deg, #13a85a, #0b9a4e); color: #fff; border-radius: 14px; padding: 18px 16px 18px 20px; box-shadow: 0 8px 22px rgba(10, 150, 80, .3); text-decoration: none !important; }
-.registrar .t { display: block; font-size: 17px; font-weight: 500; }
-.registrar b { display: block; font-size: 32px; font-weight: 700; letter-spacing: .01em; line-height: 1.1; }
-.registrar.hecho { background: linear-gradient(180deg, #1d3d68, #102848); box-shadow: none; }
-.jornada { display: flex; align-items: center; gap: 14px; background: var(--gris-100); border: 1px solid var(--gris-200); border-radius: 12px; padding: 12px 16px; }
-.jornada span { display: block; font-size: 14px; color: var(--titulo); }
-.jornada b { font-size: 15px; font-weight: 600; color: var(--titulo); }
+.inicio-m { min-height: 100%; }
+.cab { position: relative; background: var(--degradado); color: #fff; padding: calc(14px + env(safe-area-inset-top)) 18px 74px; border-radius: 0 0 34px 34px; }
+.quien { display: flex; align-items: center; gap: 12px; color: #fff !important; min-width: 0; }
+.quien small { display: block; font-size: 13.5px; opacity: .8; line-height: 1.2; }
+h1 { color: #fff; font-size: 21px; font-weight: 700; line-height: 1.2; }
+.timbre :deep(.btn-campana) { background: rgba(255, 255, 255, .13); border: 1px solid rgba(255, 255, 255, .16); }
+.timbre :deep(.contador) { border-color: #17405a; }
+.reloj { margin-top: 26px; text-align: center; }
+.reloj b { display: block; font-size: clamp(48px, 15.5vw, 66px); font-weight: 750; line-height: 1; letter-spacing: -.045em; font-variant-numeric: tabular-nums; }
+.reloj span { display: block; margin-top: 8px; font-size: 15px; opacity: .85; }
+.lugar { display: flex; align-items: center; justify-content: center; gap: 7px; margin: 14px auto 0; width: fit-content; max-width: 100%; padding: 7px 14px; border-radius: 99px; background: rgba(255, 255, 255, .12); border: 1px solid rgba(255, 255, 255, .13); font-size: 13.5px; font-weight: 550; }
+.lugar i { width: 4px; height: 4px; border-radius: 50%; background: currentColor; opacity: .6; }
+.cuerpo { padding: 0 16px; margin-top: -48px; display: flex; flex-direction: column; gap: 16px; max-width: 620px; margin-inline: auto; position: relative; }
+.registrar { display: block; padding: 18px; border-radius: 26px; color: #fff !important; background: linear-gradient(135deg, #12b45c, #068a49); box-shadow: 0 16px 34px -10px rgba(6, 138, 73, .6), inset 0 1px 0 rgba(255, 255, 255, .3); transition: transform .15s; }
+.registrar:active { transform: scale(.98); }
+.registrar .fila-entre { gap: 14px; }
+.registrar b { display: block; font-size: 19px; font-weight: 700; letter-spacing: -.01em; }
+.registrar small { font-size: 13.5px; opacity: .9; }
+.registrar.salida { background: linear-gradient(135deg, #2b6fdb, #1b4aa6); box-shadow: 0 16px 34px -10px rgba(27, 74, 166, .6), inset 0 1px 0 rgba(255, 255, 255, .3); }
+.registrar.hecho { color: var(--titulo) !important; background: var(--blanco); box-shadow: var(--sombra-m); }
+.aro { width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, .2); flex-shrink: 0; }
+.hecho .aro { background: var(--verde); color: #fff; }
+.ir { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: #fff; color: #078a4a; flex-shrink: 0; }
+.salida .ir { color: #1b4aa6; }
+.avance { display: block; margin-top: 16px; }
+.riel { display: block; height: 7px; border-radius: 9px; background: rgba(255, 255, 255, .24); overflow: hidden; margin-bottom: 7px; }
+.riel span { display: block; height: 100%; border-radius: 9px; background: #fff; transition: width .5s; }
+.pendientes { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 22px; background: var(--ambar-claro); color: var(--ambar-texto) !important; }
+.pendientes .num { min-width: 40px; height: 40px; padding: 0 8px; border-radius: 14px; display: grid; place-items: center; background: #f0a21c; color: #2b1c00; font-size: 18px; font-weight: 800; }
+.pendientes b { display: block; font-size: 15px; font-weight: 650; }
+.pendientes small { font-size: 13px; opacity: .9; }
+.accesos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.accesos a { display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 570; color: var(--titulo); }
+.accesos .ico { width: 62px; height: 62px; border-radius: 22px; display: grid; place-items: center; background: var(--blanco); color: var(--verde-osc); box-shadow: var(--sombra), 0 8px 20px -12px rgba(16, 40, 72, .3); transition: transform .15s; }
+.accesos a:active .ico { transform: scale(.93); }
+.dos { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
+.dato { display: flex; flex-direction: column; min-height: 136px; padding: 16px; border-radius: 24px; background: var(--blanco); color: var(--titulo) !important; box-shadow: var(--sombra), 0 10px 26px -18px rgba(16, 40, 72, .35); }
+.dato > .fila-entre { font-size: 13px; font-weight: 600; color: var(--texto-2); margin-bottom: auto; }
+.dato b { font-size: 34px; font-weight: 780; letter-spacing: -.035em; line-height: 1.05; margin-top: 12px; }
+.dato b.txt { font-size: 19px; letter-spacing: -.015em; line-height: 1.2; }
+.dato small { font-size: 12.5px; color: var(--texto-3); margin-top: 2px; }
+.dato .vence { color: var(--ambar-texto); font-weight: 600; }
 .verde { color: var(--verde-osc); }
-.rapidos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.rapido { background: #fff; border: 1px solid var(--gris-200); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 8px; color: var(--titulo); text-decoration: none !important; box-shadow: var(--sombra); }
-.rapido b { font-size: 14.5px; font-weight: 600; line-height: 1.25; }
-.cuenta { font-weight: 500; color: var(--verde-texto); font-size: 13px; }
-.seccion { margin-top: 6px; }
-.seccion h2 { font-size: 18px; font-weight: 700; }
-.det { color: var(--texto-2); font-size: 14px; display: flex; align-items: center; gap: 2px; }
-.estado { background: #fff; border: 1px solid var(--gris-200); border-radius: 12px; padding: 14px 12px; display: flex; align-items: center; gap: 12px; color: var(--titulo); text-decoration: none !important; box-shadow: var(--sombra); }
-.estado b { display: block; font-size: 14.5px; font-weight: 600; line-height: 1.25; }
-.estado small { display: block; font-size: 12.5px; color: var(--texto-3); }
-.circ { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; color: #fff; flex-shrink: 0; }
-.circ.ok { background: var(--verde); }
-.circ.warn { background: var(--naranja); }
+.luz { width: 11px; height: 11px; border-radius: 50%; }
+.luz.ok { background: var(--verde); box-shadow: 0 0 0 4px var(--verde-claro); }
+.luz.warn { background: var(--naranja); box-shadow: 0 0 0 4px var(--naranja-claro); }
 </style>

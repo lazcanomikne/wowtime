@@ -55,6 +55,12 @@ Requisitos: rol IIS y el **ASP.NET Core Hosting Bundle de .NET 10** (ya instalad
 
 3. Verifica: `https://api.tudominio.mx/api/v1/salud` y la documentación en `/api/docs`.
 
+### Notificaciones push
+1. Genera las llaves una sola vez: `dotnet WowTime.Api.dll llaves-push`.
+2. Copia las dos líneas al `.env` del servidor (`Push__ClavePublica` y `Push__ClavePrivada`) y agrega `Push__Contacto`. La privada no se comparte ni se sube a git.
+3. El servidor necesita salida a Internet por HTTPS hacia los servicios de Google, Apple, Mozilla y Microsoft.
+4. En iPhone el push solo funciona con la app agregada a la pantalla de inicio (iOS 16.4 o posterior).
+
 ### HTTPS
 
 - La geolocalización y la cámara del navegador **solo funcionan en HTTPS o en localhost**. El front en Vercel ya es HTTPS; la API también debe serlo, o el navegador bloqueará las llamadas (contenido mixto).

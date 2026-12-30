@@ -158,20 +158,20 @@ public class ServicioAsistencia(AppDb db, IReloj reloj, Parametros parametros, B
 
         var disp = reg.DispositivoId is int di ? (await db.Dispositivos.FindAsync(di))?.Nombre : null;
         bitacora.Registrar(c.Id, "asistencia", tipo == TipoRegistro.Entrada ? "Registro de entrada" : "Registro de salida",
-            disp ?? (origen == OrigenRegistro.App ? $"App móvil · {j.Lugar}" : origen.ToString()), "RegistroAsistencia", (int)reg.Id);
+            disp ?? (origen == OrigenRegistro.App ? $"App · {j.Lugar}" : origen.ToString()), "RegistroAsistencia", (int)reg.Id);
         await db.SaveChangesAsync();
         eventos.PublicarSucursal(c.SucursalId, "asistencia", new { reg.Id, reg.ColaboradorId, Tipo = reg.Tipo.ToString(), Estado = reg.Estado.ToString() });
         return reg;
     }
 
-    /// <summary>Compara el rostro capturado con el registro facial aprobado. Si el esquema lo exige y no coincide, rechaza la checada.</summary>
+    /// <summary>Compara el rostro capturado con el registro facial. Si el esquema lo exige y no coincide, rechaza la checada. Mientras RH revisa el registro se puede checar, pero la checada queda por confirmar.</summary>
     private async Task VerificarRostro(Colaborador c, Jornada j, DatosRegistro d, RegistroAsistencia reg)
     {
         if (!j.RequiereRostro && d.Rostro is null) return;
-        var r = await db.Rostros.AsNoTracking().FirstOrDefaultAsync(x => x.ColaboradorId == c.Id && x.Estado == EstadoRostro.Aprobado);
+        var r = await db.Rostros.AsNoTracking().FirstOrDefaultAsync(x => x.ColaboradorId == c.Id && x.Estado != EstadoRostro.Rechazado);
         if (j.RequiereRostro)
         {
-            if (r is null) throw new ApiException(422, "rostro_sin_registro", "Aún no tienes un registro facial aprobado. Regístralo en Perfil → Verificación facial y espera la aprobación de RH.");
+            if (r is null) throw new ApiException(422, "rostro_sin_registro", "Aún no registras tu rostro. Regístralo para poder checar desde la app.");
             if (d.Rostro is null) throw new ApiException(422, "rostro_requerido", "Tu política requiere verificar tu rostro para registrar.");
             if (d.FotoArchivoId is null) throw new ApiException(422, "foto_requerida", "Falta la foto de la verificación facial.");
         }
@@ -181,8 +181,9 @@ public class ServicioAsistencia(AppDb db, IReloj reloj, Parametros parametros, B
         var sim = ServicioRostro.Similitud(r.Descriptor, d.Rostro.Descriptor);
         var minimo = await parametros.Entero(Parametros.SimilitudRostro, 55) / 100.0;
         reg.SimilitudRostro = sim;
-        reg.RostroVerificado = d.Rostro.Vivo && sim >= minimo;
-        if (j.RequiereRostro && reg.RostroVerificado != true)
+        var coincide = d.Rostro.Vivo && sim >= minimo;
+        reg.RostroVerificado = coincide && r.Estado == EstadoRostro.Pendiente ? null : coincide;
+        if (j.RequiereRostro && !coincide)
         {
             // El intento fallido queda en la bitácora aunque la checada no se registre
             bitacora.Registrar(c.Id, "seguridad", "Verificación facial fallida",

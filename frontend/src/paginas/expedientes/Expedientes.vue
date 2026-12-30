@@ -118,7 +118,7 @@ onMounted(() => { if (redirigir) return; cargarResumen(); cargarAreas(); cargarT
     <section class="kpis" aria-label="Indicadores">
       <div class="tarjeta kpi-t">
         <div class="kpi">
-          <span class="kpi-icono" style="background:#dff5e6;color:#0d8a49"><Icono n="expedientes" :t="28" :g="2.1" /></span>
+          <span class="kpi-icono" style="background:var(--tinte-verde-1);color:var(--verde-texto)"><Icono n="expedientes" :t="28" :g="2.1" /></span>
           <div class="crecer">
             <p class="kpi-titulo">Expedientes completos</p>
             <p class="kpi-valor">{{ resumen?.completos ?? '—' }}<span class="kpi-de">de {{ resumen?.colaboradores ?? '—' }} colaboradores</span></p>
@@ -128,7 +128,7 @@ onMounted(() => { if (redirigir) return; cargarResumen(); cargarAreas(); cargarT
       </div>
       <div class="tarjeta kpi-t">
         <div class="kpi">
-          <span class="kpi-icono" style="background:#d6eef0;color:#11937a"><Icono n="documento" :t="28" :g="2.1" /></span>
+          <span class="kpi-icono" style="background:var(--tinte-teal-1);color:var(--teal-texto)"><Icono n="documento" :t="28" :g="2.1" /></span>
           <div class="crecer">
             <p class="kpi-titulo">Avance promedio</p>
             <p class="kpi-valor">{{ resumen ? resumen.porcentaje + '%' : '—' }}</p>
@@ -148,7 +148,7 @@ onMounted(() => { if (redirigir) return; cargarResumen(); cargarAreas(); cargarT
       </button>
       <button class="tarjeta kpi-t clic" @click="irTab('por-vencer')">
         <div class="kpi">
-          <span class="kpi-icono" style="background:#fde7d6;color:#f26913"><Icono n="alerta" :t="28" :g="2.1" /></span>
+          <span class="kpi-icono" style="background:var(--tinte-naranja-1);color:#f26913"><Icono n="alerta" :t="28" :g="2.1" /></span>
           <div class="crecer">
             <p class="kpi-titulo">Por vencer</p>
             <p class="kpi-valor">{{ resumen ? resumen.urgentes + resumen.proximos : '—' }}</p>

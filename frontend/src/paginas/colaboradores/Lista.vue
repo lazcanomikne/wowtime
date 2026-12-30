@@ -27,7 +27,7 @@ const route = useRoute()
 const router = useRouter()
 const esMovil = useEsMovil()
 const { ocupado: exportando, ejecutar } = useAccion()
-const conBarra = computed(() => esMovil.value && !s.esGestion)
+const conBarra = computed(() => esMovil.value)
 
 const verdadero = (v: unknown) => v === '1' || v === 'true'
 const filtros = reactive({
@@ -257,7 +257,7 @@ const subtitulo = computed(() => {
 .lista.movil { padding: 16px; }
 .encabezado { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
 .acciones { justify-content: flex-end; }
-.sin-sup { height: 40px; padding: 0 12px; border: 1px solid var(--gris-300); border-radius: var(--radio-s); background: #fff; }
+.sin-sup { height: 40px; padding: 0 12px; border: 1px solid var(--gris-300); border-radius: var(--radio-s); background: var(--blanco); }
 .limpiar { margin-left: 4px; }
 .aviso-sup { margin-bottom: 14px; }
 .tabla td { white-space: nowrap; }

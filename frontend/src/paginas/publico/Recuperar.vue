@@ -4,6 +4,7 @@ import { ref } from 'vue'
 import Icono from '@/componentes/Icono.vue'
 import { useSesion } from '@/stores/sesion'
 import { api, ErrorApi } from '@/api'
+import { oscuro } from '@/utils/tema'
 import logoClaro from '@/assets/marca/logo-claro.svg'
 import logoOscuro from '@/assets/marca/logo-oscuro.svg'
 
@@ -39,7 +40,7 @@ async function enviar() {
     </section>
     <section class="formulario">
       <form class="caja" novalidate @submit.prevent="enviar">
-        <img :src="logoClaro" alt="WOW! Time" class="logo-movil" />
+        <img :src="oscuro ? logoOscuro : logoClaro" alt="WOW! Time" class="logo-movil" />
         <h1 class="titulo-pagina">Recupera tu contraseña</h1>
         <p class="subtitulo-pagina">Te enviaremos un enlace para crear una nueva. Es válido por 1 hora.</p>
         <template v-if="!mensaje">

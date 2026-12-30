@@ -21,6 +21,13 @@ public class ApiFixture : IAsyncLifetime
         Environment.SetEnvironmentVariable("ConnectionStrings__Default", pruebas);
         Environment.SetEnvironmentVariable("Tareas__Deshabilitar", "true");
         Environment.SetEnvironmentVariable("Archivos__Ruta", Path.Combine(Path.GetTempPath(), "wowtime-pruebas-archivos"));
+        // Llaves push propias de la corrida: nunca se usan las del .env
+        using (var ec = System.Security.Cryptography.ECDsa.Create(System.Security.Cryptography.ECCurve.NamedCurves.nistP256))
+        {
+            var k = ec.ExportParameters(true);
+            Environment.SetEnvironmentVariable("Push__ClavePublica", WowTime.Api.Infra.Hash.Base64Url([4, .. k.Q.X!, .. k.Q.Y!]));
+            Environment.SetEnvironmentVariable("Push__ClavePrivada", WowTime.Api.Infra.Hash.Base64Url(k.D!));
+        }
         Fabrica = new WebApplicationFactory<Program>();
         using var scope = Fabrica.Services.CreateScope();
         await scope.ServiceProvider.GetRequiredService<Semilla>().Cargar(true);

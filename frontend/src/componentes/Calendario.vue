@@ -62,7 +62,7 @@ function mover(n: number) { emit('update:mes', new Date(props.mes.getFullYear(),
 </template>
 
 <style scoped>
-.cal.web { border: 1px solid var(--gris-200); border-radius: 12px; padding: 14px 10px 12px; background: #fff; }
+.cal.web { border: 1px solid var(--gris-200); border-radius: 12px; padding: 14px 10px 12px; background: var(--blanco); }
 .cal-cab { display: flex; align-items: center; justify-content: space-between; padding: 0 6px 12px; }
 .mes { font-size: 17.5px; font-weight: 650; color: var(--titulo); }
 .nav { background: none; border: 0; color: var(--titulo); width: 34px; height: 34px; border-radius: 8px; display: grid; place-items: center; }
@@ -76,7 +76,7 @@ function mover(n: number) { emit('update:mes', new Date(props.mes.getFullYear(),
 .dia.fest::after { content: ''; position: absolute; bottom: 5px; left: 50%; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: var(--naranja); }
 .dia.rango { background: var(--verde-claro); color: var(--titulo); font-weight: 600; }
 .dia.ext, .dia.ext:hover { background: var(--verde-osc) !important; color: #fff; font-weight: 700; }
-.dia.rango:hover { background: #c8f0da !important; }
+.dia.rango:hover { background: var(--tinte-verde-1) !important; }
 .dia.hoy:not(.ext)::before { content: ''; position: absolute; inset: 2px; border: 1.5px solid var(--verde); border-radius: 7px; }
 .dia.bloq { color: var(--gris-300); cursor: not-allowed; }
 /* Variante móvil: días circulares como en App_Movil.png */

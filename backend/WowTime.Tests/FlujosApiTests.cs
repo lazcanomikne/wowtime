@@ -158,7 +158,7 @@ public class FlujosApiTests(ApiFixture fx)
             var cid = u.ColaboradorId!.Value;
             db.Registros.Where(r => r.ColaboradorId == cid).ExecuteDelete();
             var e = db.Esquemas.First(x => x.ColaboradorId == cid);
-            e.Modalidad = Modalidad.Presencial; e.RegistroPermitido = MetodoRegistro.TerminalYApp; e.RequiereFoto = false;
+            e.Modalidad = Modalidad.Presencial; e.RegistroPermitido = MetodoRegistro.TerminalYApp; e.RequiereFoto = false; e.RequiereRostro = false; // persona exceptuada por RH
             db.Asignaciones.Where(a => a.ColaboradorId == cid).ExecuteDelete();
             db.SaveChanges();
             return 0;

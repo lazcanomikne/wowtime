@@ -56,7 +56,7 @@ onBeforeUnmount(() => { observador?.disconnect(); mapa?.remove(); mapa = null })
 
 <style>
 .mapa-wt { position: relative; border-radius: 12px; overflow: hidden; border: 1px solid var(--gris-200); }
-.mapa-wt .leaflet-container { font-family: var(--fuente); background: #eef1f4; }
+.mapa-wt .leaflet-container { font-family: var(--fuente); background: var(--gris-100); }
 .pin-wt { background: none; border: 0; }
 .pin-c { width: 34px; height: 34px; border-radius: 50%; background: var(--verde); display: grid; place-items: center; box-shadow: 0 0 0 4px #fff, 0 2px 8px rgba(0,0,0,.25); }
 .pin-yo { width: 18px; height: 18px; border-radius: 50%; background: #2f74f3; border: 3px solid #fff; box-shadow: 0 0 0 6px rgba(47,116,243,.22); }

@@ -300,7 +300,7 @@ async function cancelarIncapacidad(i: Incapacidad) {
 .vacaciones { display: flex; flex-direction: column; gap: 20px; }
 .superior { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 20px; align-items: start; }
 .inferior { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; }
-.vac-ico { width: 72px; height: 72px; border-radius: 50%; background: #e0f6ee; color: #0c8e6c; display: grid; place-items: center; flex-shrink: 0; }
+.vac-ico { width: 72px; height: 72px; border-radius: 50%; background: var(--tinte-verde-1); color: var(--teal-texto); display: grid; place-items: center; flex-shrink: 0; }
 .dias-g { display: block; font-size: 30px; font-weight: 800; color: var(--titulo); letter-spacing: -.02em; }
 .disp-t { font-size: 18px; color: var(--texto-2); }
 .cifras { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 18px 0 14px; background: var(--gris-50); border-radius: 10px; padding: 12px; }

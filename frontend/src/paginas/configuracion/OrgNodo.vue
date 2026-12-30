@@ -45,19 +45,19 @@ function soltar(e: DragEvent) {
 <style scoped>
 li { list-style: none; position: relative; padding: 26px 5px 0; display: flex; flex-direction: column; align-items: center; }
 /* Conectores del organigrama */
-li::before, li::after { content: ''; position: absolute; top: 0; right: 50%; width: 50%; height: 26px; border-top: 2px solid #b9c2cf; }
-li::after { right: auto; left: 50%; border-left: 2px solid #b9c2cf; }
+li::before, li::after { content: ''; position: absolute; top: 0; right: 50%; width: 50%; height: 26px; border-top: 2px solid var(--linea); }
+li::after { right: auto; left: 50%; border-left: 2px solid var(--linea); }
 li:only-child::before, li:only-child::after { display: none; }
 li:only-child { padding-top: 26px; }
-li:only-child > .nodo::before { content: ''; position: absolute; top: -26px; left: 50%; height: 26px; border-left: 2px solid #b9c2cf; }
+li:only-child > .nodo::before { content: ''; position: absolute; top: -26px; left: 50%; height: 26px; border-left: 2px solid var(--linea); }
 li:first-child::before, li:last-child::after { border: 0 none; }
-li:last-child::before { border-right: 2px solid #b9c2cf; border-radius: 0 8px 0 0; }
+li:last-child::before { border-right: 2px solid var(--linea); border-radius: 0 8px 0 0; }
 li:first-child::after { border-radius: 8px 0 0 0; }
 ul { padding: 26px 0 0; margin: 0; display: flex; justify-content: center; position: relative; }
-ul::before { content: ''; position: absolute; top: 0; left: 50%; height: 26px; border-left: 2px solid #b9c2cf; }
-.nodo { position: relative; display: flex; align-items: center; gap: 12px; background: #fff; border: 1px solid var(--gris-200); border-radius: 10px; padding: 12px 16px 12px 12px; min-width: 230px; cursor: pointer; box-shadow: var(--sombra); transition: border-color .15s, box-shadow .15s; }
+ul::before { content: ''; position: absolute; top: 0; left: 50%; height: 26px; border-left: 2px solid var(--linea); }
+.nodo { position: relative; display: flex; align-items: center; gap: 12px; background: var(--blanco); border: 1px solid var(--gris-200); border-radius: 10px; padding: 12px 16px 12px 12px; min-width: 230px; cursor: pointer; box-shadow: var(--sombra); transition: border-color .15s, box-shadow .15s; }
 .nodo:hover { border-color: var(--gris-300); box-shadow: var(--sombra-m); }
-.nodo.raiz { background: #eefcf5; border-color: #9fe0bd; padding: 14px 22px 14px 14px; }
+.nodo.raiz { background: var(--tinte-verde-2); border-color: var(--verde-borde); padding: 14px 22px 14px 14px; }
 .nodo.compacto { flex-direction: row; min-width: 0; width: 190px; padding: 10px; gap: 10px; }
 .nodo.editable { cursor: grab; border-style: dashed; }
 .nodo.destino { border-color: var(--verde); background: var(--verde-suave); }

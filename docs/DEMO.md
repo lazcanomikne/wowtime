@@ -53,7 +53,7 @@ Contraseña de todas: la de `Demo__Password` en `backend/WowTime.Api/.env`; si e
 - **Solicitudes:** pendientes en cada nivel, aprobadas, rechazadas, personas de vacaciones hoy y permiso por horas.
 - **Otros:** incapacidad vigente, comisión, apoyo en otra sucursal, delegación de aprobaciones, visitas, documentos vencidos y por vencer, cumpleaños próximos y dos ingresos recientes con expediente incompleto.
 
-La verificación facial está disponible, pero nadie tiene rostro registrado: se da de alta en vivo desde **Perfil** y RH la aprueba.
+**Checar es con el rostro**, en celular y computadora. Nadie tiene rostro registrado: la primera vez se registra en vivo desde la pantalla de checar, con el aviso de privacidad, y de inmediato se puede checar. RH lo aprueba después desde la ficha.
 
 ## Datos al día
 

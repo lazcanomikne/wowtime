@@ -55,7 +55,7 @@ const alertasDocs = computed(() => (docs.value?.lista ?? []).filter((l: any) => 
           </div>
         </div>
         <RouterLink v-if="jornada?.siguiente" to="/m/asistencia" class="btn btn-primario btn-g btn-bloque" style="margin-top: 18px">
-          <Icono n="reloj" :t="22" />Registrar {{ jornada.siguiente === 'Entrada' ? 'entrada' : 'salida' }}
+          <Icono :n="j?.requiereRostro ? 'rostro' : 'reloj'" :t="22" />Registrar {{ jornada.siguiente === 'Entrada' ? 'entrada' : 'salida' }}
         </RouterLink>
       </section>
 
@@ -121,11 +121,11 @@ const alertasDocs = computed(() => (docs.value?.lista ?? []).filter((l: any) => 
 .info { display: flex; flex-direction: column; gap: 8px; font-size: 15px; }
 .info p { display: flex; align-items: center; gap: 8px; }
 .saldo { display: flex; align-items: center; gap: 18px; background: var(--verde-suave); border-radius: 12px; padding: 16px; }
-.saldo .circ { width: 56px; height: 56px; border-radius: 50%; background: #d8f3e4; color: var(--verde-texto); display: grid; place-items: center; }
+.saldo .circ { width: 56px; height: 56px; border-radius: 50%; background: var(--tinte-verde-1); color: var(--verde-texto); display: grid; place-items: center; }
 .saldo b { display: block; font-size: 34px; font-weight: 800; color: var(--verde-texto); line-height: 1; }
 .saldo span { color: var(--verde-texto); }
-.vence { margin-left: auto; border-left: 1px solid #cde7d7; padding-left: 18px; }
-.vence b { color: #c98a14; font-size: 26px; }
+.vence { margin-left: auto; border-left: 1px solid var(--verde-borde); padding-left: 18px; }
+.vence b { color: var(--ambar-texto); font-size: 26px; }
 .vence span { color: var(--titulo); font-size: 14px; }
 .fila-sol { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--gris-100); color: var(--titulo); text-decoration: none !important; }
 .fila-sol:last-of-type { border-bottom: 0; }

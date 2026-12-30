@@ -25,7 +25,7 @@ const s = useSesion()
 const router = useRouter()
 const esMovil = useEsMovil()
 const { ocupado, ejecutar } = useAccion()
-const conEncabezadoMovil = computed(() => esMovil.value && !s.esGestion)
+const conEncabezadoMovil = computed(() => esMovil.value)
 
 const ESTADOS = [
   { v: '', t: 'Todos los estados' }, { v: 'Esperado', t: 'Esperado' }, { v: 'Dentro', t: 'Dentro' }, { v: 'Salio', t: 'Salió' }, { v: 'Vencida', t: 'Vencida' }, { v: 'Cancelada', t: 'Cancelada' }
@@ -263,7 +263,7 @@ async function registrar() {
 .nowrap { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .tarjetas { display: flex; flex-direction: column; gap: 10px; }
 .visita { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--gris-200); border-radius: var(--radio); color: var(--titulo); text-decoration: none !important; min-width: 0; }
-.visita:hover { background: #fafbfd; }
+.visita:hover { background: var(--gris-50); }
 .visita b { display: block; font-size: 15px; }
 .visita small { display: block; font-size: 13.5px; color: var(--texto-2); }
 .textos { min-width: 0; }

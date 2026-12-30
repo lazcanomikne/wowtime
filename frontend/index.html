@@ -11,6 +11,14 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <title>WOW! Time</title>
+    <script>
+      // Antes de pintar: apariencia guardada y ancho de la versión de computadora en un teléfono (ver utils/tema.ts y utils/dispositivo.ts)
+      try {
+        var t = localStorage.getItem('wt.tema') || 'auto'
+        if (t === 'oscuro' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark')
+        if (localStorage.getItem('wt.vista') === 'pc') document.querySelector('meta[name=viewport]').setAttribute('content', 'width=1180')
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="app"></div>

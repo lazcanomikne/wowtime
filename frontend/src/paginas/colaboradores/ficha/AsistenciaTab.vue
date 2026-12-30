@@ -44,7 +44,7 @@ function moverMes(n: number) {
   cargar()
 }
 
-const ORIGEN: Record<string, string> = { App: 'App móvil', Terminal: 'Terminal', Kiosco: 'Quiosco', Rh: 'Captura de RH' }
+const ORIGEN: Record<string, string> = { App: 'App', Terminal: 'Terminal', Kiosco: 'Quiosco', Rh: 'Captura de RH' }
 const ESTADO_INC: Record<string, string> = { PorRevisar: 'por revisar', EnRevision: 'en revisión', Justificada: 'justificada', Confirmada: 'confirmada' }
 function diaTexto(f: string) {
   const d = aFecha(f)!
@@ -190,7 +190,7 @@ async function registrarManual() {
 .nowrap { white-space: nowrap; }
 .atenuado { opacity: .55; }
 .tipos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.tipo { display: flex; align-items: center; justify-content: center; gap: 8px; height: 46px; border-radius: var(--radio-s); border: 1px solid var(--gris-300); background: #fff; color: var(--titulo); font-weight: 500; }
+.tipo { display: flex; align-items: center; justify-content: center; gap: 8px; height: 46px; border-radius: var(--radio-s); border: 1px solid var(--gris-300); background: var(--blanco); color: var(--titulo); font-weight: 500; }
 .tipo.sel { border-color: var(--verde); background: var(--verde-suave); color: var(--verde-texto); font-weight: 650; box-shadow: 0 0 0 1px var(--verde) inset; }
 @media (max-width: 1100px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 560px) {

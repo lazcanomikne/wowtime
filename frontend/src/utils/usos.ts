@@ -2,16 +2,10 @@ import { onBeforeUnmount, onMounted, ref, watch, type Ref } from 'vue'
 import { API_URL, tokenAcceso } from '@/api'
 import { useSesion } from '@/stores/sesion'
 import { useUi } from '@/stores/ui'
+import { esTelefono } from './dispositivo'
 
-/** true en pantallas de teléfono (< 768 px). */
-export function useEsMovil() {
-  const mq = typeof window !== 'undefined' ? window.matchMedia('(max-width: 767px)') : null
-  const esMovil = ref(mq?.matches ?? false)
-  const f = (e: MediaQueryListEvent) => (esMovil.value = e.matches)
-  onMounted(() => mq?.addEventListener('change', f))
-  onBeforeUnmount(() => mq?.removeEventListener('change', f))
-  return esMovil
-}
+/** true en la versión para celular. Depende del equipo (utils/dispositivo.ts), no del ancho de la ventana. */
+export const useEsMovil = () => ref(esTelefono)
 
 /** Carga datos con estado de carga y error. Se recarga al cambiar la sucursal si `porSucursal`. */
 export function useCarga<T>(fn: () => Promise<T>, opciones: { porSucursal?: boolean; inmediato?: boolean } = {}) {

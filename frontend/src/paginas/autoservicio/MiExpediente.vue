@@ -204,7 +204,7 @@ async function guardar() {
 .avance-barra .barra { flex: 1; height: 12px; max-width: 420px; }
 .pct { font-weight: 650; color: var(--titulo); font-variant-numeric: tabular-nums; }
 .alertas { display: flex; flex-direction: column; gap: 10px; }
-.alerta { display: flex; align-items: center; gap: 14px; text-align: left; padding: 14px 18px; border-radius: var(--radio); border: 1px solid #f3dcae; background: var(--ambar-claro); color: #8a5a0b; font: inherit; width: 100%; }
+.alerta { display: flex; align-items: center; gap: 14px; text-align: left; padding: 14px 18px; border-radius: var(--radio); border: 1px solid var(--ambar-borde); background: var(--ambar-claro); color: var(--ambar-texto); font: inherit; width: 100%; }
 .alerta b { display: block; font-weight: 650; }
 .alerta small { display: block; font-size: 13.5px; color: var(--texto-2); margin-top: 2px; }
 .alerta.critica { background: var(--rojo-claro); border-color: var(--rojo-borde); color: var(--rojo-texto); }

@@ -141,7 +141,7 @@ public class AsistenciaController : ApiBase
                 e.Id, Colaborador = Per(e.Colaborador), Fecha = e.FechaLocal, Entrada = e.HoraLocal, Salida = sa?.HoraLocal,
                 Estado = sa is not null ? EstadoRegistro.SalidaRegistrada : e.Estado, EstadoEntrada = e.Estado,
                 EstadoTexto = sa is not null ? "Salida registrada" : Mapas.NombreEstadoRegistro(e.Estado),
-                e.Origen, Dispositivo = e.Dispositivo?.Nombre, e.DentroGeocerca, e.Modalidad, e.LugarAutorizado,
+                e.Origen, Dispositivo = e.Dispositivo?.Nombre, e.DentroGeocerca, e.Modalidad, e.LugarAutorizado, e.SimilitudRostro, e.RostroVerificado,
                 Horas = sa is null ? (double?)null : Math.Round((sa.FechaHora - e.FechaHora).TotalHours, 2)
             };
         }).ToList();

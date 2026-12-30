@@ -216,7 +216,7 @@ async function cancelarAsignacion(a: Asignacion) {
         <div><dt><Icono n="casa" :t="20" />Días remotos</dt><dd>{{ e.diasRemotosTexto ?? listaDias(e.diasRemotos) }}</dd></div>
         <div><dt><Icono n="celular" :t="20" />Registro permitido</dt><dd>{{ e.registroTexto }}</dd></div>
         <div><dt><Icono n="camara" :t="20" />Foto de evidencia</dt><dd>{{ e.requiereFoto ? 'Requerida al registrar' : 'No requerida' }}</dd></div>
-        <div><dt><Icono n="rostro" :t="20" />Verificación facial</dt><dd>{{ e.requiereRostro ? 'Requerida al registrar desde la app' : 'No requerida' }}</dd></div>
+        <div><dt><Icono n="rostro" :t="20" />Verificación facial</dt><dd>{{ e.requiereRostro ? 'Requerida al checar desde la app' : 'Exceptuado por RH' }}</dd></div>
       </dl>
     </section>
 
@@ -388,15 +388,15 @@ async function cancelarAsignacion(a: Asignacion) {
 .lista-ub b, .lista-asig b { color: var(--titulo); font-weight: 650; display: block; }
 .lista-ub .crecer > span { display: block; }
 .ub-ico { width: 44px; height: 44px; border-radius: 50%; background: var(--verde-claro); color: var(--verde-texto); display: grid; place-items: center; flex-shrink: 0; }
-.lista-asig li { display: flex; align-items: center; gap: 16px; padding: 14px 16px; border-radius: 10px; background: #f0faf7; }
+.lista-asig li { display: flex; align-items: center; gap: 16px; padding: 14px 16px; border-radius: 10px; background: var(--tinte-verde-2); }
 .lista-asig li.apagada { background: var(--gris-50); }
 .lista-asig li.apagada .asig-ico { background: var(--gris-200); color: var(--texto-2); }
-.asig-ico { width: 52px; height: 52px; border-radius: 50%; background: #d8f3ea; color: #0c8e6c; display: grid; place-items: center; flex-shrink: 0; }
+.asig-ico { width: 52px; height: 52px; border-radius: 50%; background: var(--tinte-verde-1); color: var(--teal-texto); display: grid; place-items: center; flex-shrink: 0; }
 .periodo { display: block; font-size: 15px; color: var(--titulo); margin-top: 2px; }
 .motivo { display: flex; align-items: center; gap: 6px; font-size: 14px; margin-top: 4px; }
 .acciones { flex-shrink: 0; gap: 8px; }
 .tipos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-.tipo { display: flex; align-items: center; justify-content: center; gap: 8px; height: 46px; border-radius: var(--radio-s); border: 1px solid var(--gris-300); background: #fff; color: var(--titulo); font-weight: 500; font-size: 14.5px; }
+.tipo { display: flex; align-items: center; justify-content: center; gap: 8px; height: 46px; border-radius: var(--radio-s); border: 1px solid var(--gris-300); background: var(--blanco); color: var(--titulo); font-weight: 500; font-size: 14.5px; }
 .tipo.sel { border-color: var(--verde); background: var(--verde-suave); color: var(--verde-texto); font-weight: 650; box-shadow: 0 0 0 1px var(--verde) inset; }
 .rango { accent-color: var(--verde); }
 .radio-num { width: 110px; }

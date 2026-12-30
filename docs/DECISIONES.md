@@ -103,3 +103,17 @@ Contrato y detalle en `docs/INTEGRACION_INOVAOS.md`.
 2. **Base `wowtime`:** es la de demostración. Los datos reales siguen en `wowtime_inova` y no se tocan. La demo anterior quedó respaldada en `C:\Desarrollo\wowtime-data\respaldos`.
 3. **Mismas reglas:** la asistencia ficticia se calcula con la jornada real del sistema (turno, festivos, vacaciones, asignaciones), así que nadie checa ni tiene falta estando ausente.
 4. **Integración apagada en la demo:** con InovaOS activo se mezclarían personas reales con ficticias.
+
+## Versión para celular, perfil y notificaciones (30 de diciembre de 2026)
+
+1. **Un solo enlace, dos versiones:** el equipo decide al abrir. Teléfono (táctil, sin ratón y con el lado corto de menos de 600 px) usa la versión con Framework7; computadora y tableta usan la de siempre. Angostar la ventana o girar el teléfono no cambia de versión. En Perfil se puede pasar a la de computadora y regresar.
+2. **Framework7 solo para la estructura:** página, hojas, listas y jalar para actualizar. Las rutas, permisos y pantallas siguen en vue-router; no se duplicó la lógica. Se descarga únicamente en teléfonos.
+3. **Menú flotante propio:** se dibujó aparte de la barra de Framework7 porque esa no abría opciones sin ruta (Menú) al tocar. La burbuja sigue al dedo. Si el equipo no soporta desenfoque o pide menos transparencia, el menú se vuelve sólido.
+4. **Actualización sin reinstalar:** la app busca versión nueva al abrir, al volver a primer plano y cada 15 minutos. La aplica sola al cambiar de pantalla o al quedar en segundo plano, nunca con un formulario a medias; mientras tanto muestra "Hay una versión nueva · Actualizar".
+5. **Push estándar (VAPID):** sin Firebase ni servicios de terceros propios. El contenido va cifrado hasta el teléfono. Solo se aceptan destinos de los servicios de los navegadores conocidos.
+6. **Permisos con un toque:** la ubicación y las notificaciones se piden desde un botón, una sola vez al entrar, y luego desde Perfil. La ubicación se lee solo al checar; no hay seguimiento.
+7. **Apariencia en la cuenta:** automática, clara u oscura; se aplica en todos los equipos de la persona.
+8. **Sesiones a distancia:** cerrar un equipo revoca su renovación. El acceso que ya tenía dura hasta 15 minutos.
+
+9. **Checar con el rostro es la regla (30 de diciembre de 2026):** aplica en celular y computadora. Se permite checar mientras RH revisa el registro para no detener a la gente el primer día; esas checadas quedan por confirmar.
+10. **Escaneo con datos reales:** la malla, la nube 3D y las lecturas salen del análisis del rostro, no son una animación de adorno. No se anuncia como LiDAR porque no usa ese sensor.

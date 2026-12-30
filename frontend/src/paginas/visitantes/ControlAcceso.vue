@@ -22,7 +22,7 @@ type Resultado =
 
 const s = useSesion()
 const esMovil = useEsMovil()
-const conEncabezadoMovil = computed(() => esMovil.value && !s.esGestion)
+const conEncabezadoMovil = computed(() => esMovil.value)
 
 const codigo = ref('')
 const validando = ref(false)
@@ -194,7 +194,7 @@ const horaAcceso = computed(() => {
 .resultado.entrada { background: var(--verde-suave); border-color: var(--verde-borde); }
 .resultado.entrada .sello { background: var(--verde); color: #fff; }
 .resultado.entrada .res-titulo { color: var(--verde-texto); }
-.resultado.salida { background: var(--azul-claro); border-color: #cfe0f6; }
+.resultado.salida { background: var(--azul-claro); border-color: var(--azul-borde); }
 .resultado.salida .sello { background: var(--azul); color: #fff; }
 .resultado.salida .res-titulo { color: var(--azul); }
 .resultado.error { background: var(--rojo-claro); border-color: var(--rojo-borde); }

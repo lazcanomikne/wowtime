@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import Icono from '@/componentes/Icono.vue'
 import { useSesion } from '@/stores/sesion'
 import { ErrorApi } from '@/api'
+import { oscuro } from '@/utils/tema'
 import logoClaro from '@/assets/marca/logo-claro.svg'
 import logoOscuro from '@/assets/marca/logo-oscuro.svg'
 
@@ -41,7 +42,7 @@ async function entrar() {
     </section>
     <section class="formulario">
       <form class="caja" novalidate @submit.prevent="entrar">
-        <img :src="logoClaro" alt="WOW! Time" class="logo-movil" />
+        <img :src="oscuro ? logoOscuro : logoClaro" alt="WOW! Time" class="logo-movil" />
         <h1 class="titulo-pagina">Inicia sesión</h1>
         <p class="subtitulo-pagina">Registra tu asistencia, solicita vacaciones y más.</p>
         <div class="campo">

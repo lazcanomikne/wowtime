@@ -5,6 +5,7 @@ import { useRoute } from 'vue-router'
 import Icono from '@/componentes/Icono.vue'
 import { useSesion } from '@/stores/sesion'
 import { api, ErrorApi } from '@/api'
+import { oscuro } from '@/utils/tema'
 import logoClaro from '@/assets/marca/logo-claro.svg'
 import logoOscuro from '@/assets/marca/logo-oscuro.svg'
 
@@ -51,20 +52,20 @@ async function guardar() {
     </section>
     <section class="formulario">
       <div v-if="!token" class="caja">
-        <img :src="logoClaro" alt="WOW! Time" class="logo-movil" />
+        <img :src="oscuro ? logoOscuro : logoClaro" alt="WOW! Time" class="logo-movil" />
         <h1 class="titulo-pagina">Enlace incompleto</h1>
         <p class="caja-alerta err"><Icono n="alertaCirculo" :t="20" />El enlace no trae el código de recuperación. Ábrelo tal cual desde el correo o solicita uno nuevo.</p>
         <RouterLink to="/recuperar" class="btn btn-primario btn-g btn-bloque">Solicitar un enlace nuevo</RouterLink>
         <RouterLink to="/login" class="olvido"><Icono n="regresar" :t="16" />Volver a iniciar sesión</RouterLink>
       </div>
       <div v-else-if="listo" class="caja">
-        <img :src="logoClaro" alt="WOW! Time" class="logo-movil" />
+        <img :src="oscuro ? logoOscuro : logoClaro" alt="WOW! Time" class="logo-movil" />
         <h1 class="titulo-pagina">Contraseña actualizada</h1>
         <p class="caja-ok" role="status"><Icono n="checkCirculo" :t="22" />Ya puedes iniciar sesión con tu nueva contraseña.</p>
         <RouterLink to="/login" class="btn btn-primario btn-g btn-bloque" data-prueba="ir-login">Iniciar sesión</RouterLink>
       </div>
       <form v-else class="caja" novalidate @submit.prevent="guardar">
-        <img :src="logoClaro" alt="WOW! Time" class="logo-movil" />
+        <img :src="oscuro ? logoOscuro : logoClaro" alt="WOW! Time" class="logo-movil" />
         <h1 class="titulo-pagina">Crea tu nueva contraseña</h1>
         <p class="subtitulo-pagina">Usa al menos 8 caracteres, con letras y números.</p>
         <div class="campo">

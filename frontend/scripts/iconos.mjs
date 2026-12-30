@@ -25,6 +25,9 @@ await icono(180, 'apple-touch-icon.png', { margen: 0.14, fondoCompleto: true })
 await icono(64, 'favicon-64.png', { margen: 0.08, radio: 0.2 })
 await icono(32, 'favicon-32.png', { margen: 0.06, radio: 0.2 })
 
+// Insignia de notificaciones en Android: solo la silueta blanca, sin fondo
+await sharp(wow, { density: 600 }).resize({ width: 96, height: 96, fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } }).png().toFile(new URL('insignia-96x96.png', pub).pathname.replace(/^\/([A-Z]:)/, '$1'))
+
 // Favicon SVG: la marca "WOW!" sobre fondo azul marino
 const wowSvg = wow.toString()
 const vb = /viewBox="([^"]+)"/.exec(wowSvg)[1].split(' ').map(Number)

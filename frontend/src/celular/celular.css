@@ -1,0 +1,24 @@
+/* Ajustes de Framework7 a la marca (solo versión para celular) */
+html.celular, html.celular.dark {
+  --f7-theme-color: var(--verde-osc); --f7-font-family: var(--fuente); --f7-page-bg-color: var(--fondo); --f7-text-color: var(--texto);
+  --f7-list-strong-bg-color: var(--blanco); --f7-list-item-border-color: var(--gris-200); --f7-list-item-title-text-color: var(--titulo); --f7-list-item-after-text-color: var(--texto-3);
+  --f7-list-item-subtitle-text-color: var(--texto-3); --f7-list-chevron-icon-color: var(--gris-400); --f7-list-inset-border-radius: 22px; --f7-list-font-size: 15.5px;
+  --f7-popup-bg-color: var(--fondo); --f7-sheet-bg-color: transparent; --f7-sheet-border-radius: 30px;
+  --degradado: radial-gradient(110% 80% at 100% 0%, rgba(16, 178, 96, .62) 0%, transparent 58%), radial-gradient(90% 90% at 0% 100%, rgba(38, 104, 184, .55) 0%, transparent 62%), linear-gradient(160deg, #102848, #0a1a30);
+  overflow: hidden; height: 100%;
+}
+html.celular body { overflow: hidden; height: 100%; background: var(--fondo); font-family: var(--fuente); font-size: 15px; line-height: 1.45; color: var(--texto); }
+html.celular #app { height: 100%; }
+/* Pantallas sin menú (inicio de sesión, invitación) se desplazan por sí mismas */
+html.celular #app > :not(.framework7-root):not(.avisos):not(.version-nueva) { max-height: 100%; overflow-y: auto; }
+/* En el teléfono no hay ratón: sin subrayados ni zoom al escribir (iPhone acerca la página si la letra mide menos de 16 px) */
+html.celular a:hover { text-decoration: none; }
+html.celular .entrada, html.celular select.entrada, html.celular textarea.entrada { font-size: 16px; border-radius: 14px; }
+html.celular .btn { border-radius: 14px; }
+html.celular .btn-g { border-radius: 18px; }
+html.celular .btn-ch { border-radius: 11px; }
+html.celular .tarjeta { border-radius: 22px; }
+html.celular .velo { place-items: end center; padding: 0; background: rgba(5, 12, 26, .5); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
+html.celular .velo .modal { border-radius: 28px 28px 0 0; max-height: 92dvh; padding-bottom: env(safe-area-inset-bottom); }
+html.celular .avisos { bottom: auto; top: calc(10px + env(safe-area-inset-top)); left: 12px; right: 12px; max-width: none; }
+html.celular .aviso { border-radius: 18px; }

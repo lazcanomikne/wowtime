@@ -150,7 +150,7 @@ async function eliminar(x: Turno) {
 .dia { width: 26px; height: 26px; border-radius: 6px; display: grid; place-items: center; font-size: 12.5px; font-weight: 700; background: var(--verde-claro); color: var(--verde-texto); }
 .dia.descanso { background: var(--gris-100); color: var(--gris-400); }
 .dias-sel { display: flex; gap: 8px; flex-wrap: wrap; }
-.dia-btn { width: 44px; height: 44px; border-radius: 10px; border: 1px solid var(--gris-300); background: #fff; font-weight: 700; color: var(--texto-2); }
+.dia-btn { width: 44px; height: 44px; border-radius: 10px; border: 1px solid var(--gris-300); background: var(--blanco); font-weight: 700; color: var(--texto-2); }
 .dia-btn.sel { background: var(--gris-100); border-color: var(--gris-400); color: var(--titulo); box-shadow: inset 0 0 0 1px var(--gris-400); }
 .dia-btn:not(.sel) { border-color: var(--verde-borde); color: var(--verde-texto); background: var(--verde-suave); }
 .err { font-size: 14px; color: var(--rojo-texto); padding: 10px 14px; }

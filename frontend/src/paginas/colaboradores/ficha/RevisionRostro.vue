@@ -36,7 +36,7 @@ onMounted(() => cargar().catch(e => ui.error(e)))
 <template>
   <section id="rostro" class="tarjeta rostro">
     <div class="tarjeta-cabecera">
-      <div class="izq"><Icono n="rostro" :t="26" /><div><h2 class="titulo-tarjeta">Verificación facial</h2><p class="subtitulo-tarjeta">{{ d?.requiereRostro ? 'Su esquema exige verificar el rostro al registrar desde la app.' : 'Su esquema no exige verificación facial.' }}</p></div></div>
+      <div class="izq"><Icono n="rostro" :t="26" /><div><h2 class="titulo-tarjeta">Verificación facial</h2><p class="subtitulo-tarjeta">{{ d?.requiereRostro ? 'Checa con su rostro desde la app, en celular o computadora.' : 'RH le permite checar desde la app sin verificar su rostro.' }}</p></div></div>
       <span v-if="r" class="etiqueta" :class="color"><span class="punto" />{{ r.estadoTexto }}</span>
     </div>
     <div v-if="!d" class="esqueleto" style="height: 64px" />
@@ -46,7 +46,7 @@ onMounted(() => cargar().catch(e => ui.error(e)))
       <div class="crecer">
         <p class="muted pequeno">Consentimiento otorgado el {{ fechaMedia(r.consentimientoEn, true) }}<template v-if="r.revisadoEn"> · revisado el {{ fechaMedia(r.revisadoEn, true) }}</template></p>
         <p v-if="r.estado === 'Rechazado'" class="pequeno">Motivo: {{ r.motivoRechazo }}</p>
-        <p v-if="r.estado === 'Pendiente'" class="pequeno">Confirma que la foto es de esta persona antes de aprobar.</p>
+        <p v-if="r.estado === 'Pendiente'" class="pequeno">Confirma que la foto es de esta persona. Ya puede checar; sus checadas quedan por confirmar hasta que apruebes, y como no verificadas si rechazas.</p>
         <p v-if="r.estado === 'Pendiente' && !d.puedeRevisar" class="caja-aviso pequeno">No puedes revisar tu propio registro; debe hacerlo otra persona de RH.</p>
         <div class="acciones">
           <template v-if="r.estado === 'Pendiente' && d.puedeRevisar">

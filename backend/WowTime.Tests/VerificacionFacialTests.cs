@@ -98,8 +98,14 @@ public class VerificacionFacialTests(ApiFixture fx)
         var reg = await c.Ok(c.Post("/rostro/mio", new { descriptor = rostro, modelo = ServicioRostro.Modelo, fotoArchivoId = foto, aceptaAviso = true, versionAviso = version, vivo = true }));
         Assert.Equal("Pendiente", reg["estado"]!.GetValue<string>());
 
-        // Pendiente de revisión: todavía no puede checar
-        Error(await c.Post("/asistencia/registros", Checada(rostro, true, await SubirFoto(c))), 422, "rostro_sin_registro");
+        // Pendiente de revisión: otro rostro no pasa; el suyo sí, y la checada queda por confirmar
+        Error(await c.Post("/asistencia/registros", Checada(Patron(20), true, await SubirFoto(c))), 422, "rostro_no_coincide");
+        var entrada = await c.Ok(c.Post("/asistencia/registros", Checada(rostro, true, await SubirFoto(c))));
+        Assert.Equal("Entrada", entrada["tipo"]!.GetValue<string>());
+        Assert.Null(entrada["rostroVerificado"]);
+        Assert.NotNull(entrada["similitudRostro"]);
+        bool? Verificada() => fx.Servicio(sp => sp.GetRequiredService<AppDb>().Registros.First(r => r.ColaboradorId == id && r.Tipo == TipoRegistro.Entrada).RostroVerificado);
+        Assert.Null(Verificada());
 
         // El colaborador no puede aprobarse; RH sí, y ve la foto de referencia
         var (sinPermiso, _) = await c.Post($"/colaboradores/{id}/rostro/aprobar");
@@ -109,6 +115,7 @@ public class VerificacionFacialTests(ApiFixture fx)
         Assert.NotNull(ver["registro"]!["fotoUrl"]);
         Assert.True(ver["requiereRostro"]!.GetValue<bool>());
         Assert.Equal("Aprobado", (await rh.Ok(rh.Post($"/colaboradores/{id}/rostro/aprobar")))["estado"]!.GetValue<string>());
+        Assert.True(Verificada()); // al aprobar, la checada pendiente queda verificada
         var (otraVez, _) = await rh.Post($"/colaboradores/{id}/rostro/aprobar");
         Assert.Equal(409, otraVez);
 
@@ -116,11 +123,11 @@ public class VerificacionFacialTests(ApiFixture fx)
         Error(await c.Post("/asistencia/registros", Checada(Patron(20), true, await SubirFoto(c))), 422, "rostro_no_coincide");
         Error(await c.Post("/asistencia/registros", Checada(rostro, false, await SubirFoto(c))), 422, "rostro_sin_vida");
         Error(await c.Post("/asistencia/registros", Checada(rostro, true, null)), 422, "foto_requerida");
-        Assert.Equal(2, fx.Servicio(sp => sp.GetRequiredService<AppDb>().Bitacora.Count(b => b.ColaboradorId == id && b.Titulo == "Verificación facial fallida")));
+        Assert.Equal(3, fx.Servicio(sp => sp.GetRequiredService<AppDb>().Bitacora.Count(b => b.ColaboradorId == id && b.Titulo == "Verificación facial fallida")));
 
-        // El mismo rostro (con variación natural) sí registra la entrada
+        // El mismo rostro (con variación natural) sí registra la salida
         var ok = await c.Ok(c.Post("/asistencia/registros", Checada(Patron(10, 0.03f, 7), true, await SubirFoto(c))));
-        Assert.Equal("Entrada", ok["tipo"]!.GetValue<string>());
+        Assert.Equal("Salida", ok["tipo"]!.GetValue<string>());
         Assert.True(ok["rostroVerificado"]!.GetValue<bool>());
         Assert.True(ok["similitudRostro"]!.GetValue<double>() >= 0.9);
 
@@ -145,6 +152,9 @@ public class VerificacionFacialTests(ApiFixture fx)
         var version = (await c.Ok(c.Get("/rostro/mio")))["aviso"]!["version"]!.GetValue<string>();
         await c.Ok(c.Post("/rostro/mio", new { descriptor = Patron(30), modelo = ServicioRostro.Modelo, fotoArchivoId = await SubirFoto(c), aceptaAviso = true, versionAviso = version, vivo = true }));
 
+        var area = (await c.Ok(c.Get("/asistencia/jornada-hoy")))["jornada"]!["area"]!;
+        await c.Ok(c.Post("/asistencia/registros", new { latitud = area["latitud"]!.GetValue<double>(), longitud = area["longitud"]!.GetValue<double>(), precision = 8, fotoArchivoId = await SubirFoto(c), rostro = new { descriptor = Patron(30), modelo = ServicioRostro.Modelo, vivo = true } }));
+
         var rh = await fx.Como(Rh);
         Error(await rh.Post($"/colaboradores/{id}/rostro/rechazar", new { motivo = " " }), 422, "validacion");
         var rech = await rh.Ok(rh.Post($"/colaboradores/{id}/rostro/rechazar", new { motivo = "La foto no corresponde a la persona." }));
@@ -153,6 +163,9 @@ public class VerificacionFacialTests(ApiFixture fx)
         var mio = await c.Ok(c.Get("/rostro/mio"));
         Assert.Equal("La foto no corresponde a la persona.", mio["registro"]!["motivoRechazo"]!.GetValue<string>());
         Assert.Empty(fx.Servicio(sp => sp.GetRequiredService<AppDb>().Rostros.First(x => x.ColaboradorId == id).Descriptor));
+
+        // La checada hecha con ese registro queda como no verificada
+        Assert.False(fx.Servicio(sp => sp.GetRequiredService<AppDb>().Registros.First(x => x.ColaboradorId == id).RostroVerificado));
 
         // RH registra su propio rostro: otra persona debe aprobarlo
         var propio = await rh.Ok(rh.Get("/rostro/mio"));

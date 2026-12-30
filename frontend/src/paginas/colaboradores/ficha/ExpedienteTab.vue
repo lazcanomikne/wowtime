@@ -245,7 +245,7 @@ async function subir() {
 
 <style scoped>
 .expediente { display: flex; flex-direction: column; gap: 20px; }
-.exp-ico { width: 72px; height: 72px; border-radius: 50%; background: #e0f6ee; color: #0c8e6c; display: grid; place-items: center; flex-shrink: 0; }
+.exp-ico { width: 72px; height: 72px; border-radius: 50%; background: var(--tinte-verde-1); color: var(--teal-texto); display: grid; place-items: center; flex-shrink: 0; }
 .docs { font-size: 16px; margin-top: 6px; }
 .docs b { font-weight: 650; }
 .pct { color: var(--texto-2); min-width: 44px; text-align: right; }

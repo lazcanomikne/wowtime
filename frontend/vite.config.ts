@@ -2,15 +2,37 @@ import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import { VitePWA } from 'vite-plugin-pwa'
 import { fileURLToPath, URL } from 'node:url'
+import { readFileSync } from 'node:fs'
+import { execSync } from 'node:child_process'
 
 // API a la que se reenvía /api en el servidor de desarrollo (y en vite preview)
 const apiLocal = process.env.API_LOCAL || 'http://localhost:5080'
 
+// Versión visible en Perfil: número del paquete, fecha de compilación y commit
+const { version } = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'))
+let commit = process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) ?? ''
+if (!commit) { try { commit = execSync('git rev-parse --short HEAD', { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim() } catch { /* sin git */ } }
+const fecha = new Date().toISOString().slice(0, 10).replaceAll('-', '.')
+
+// Lo que solo usa la versión para celular se nombra «celular-…» para que el service worker no lo guarde en computadoras
+const deCelular = (ids: string[]) => ids.some(i => /\/src\/celular\//.test(i))
+
 export default defineConfig({
+  define: { __VERSION_APP__: JSON.stringify([version, fecha, commit].filter(Boolean).join(' · ')) },
+  build: {
+    target: 'es2022',
+    rollupOptions: {
+      output: {
+        manualChunks: id => (/node_modules\/(framework7|framework7-vue|dom7|ssr-window|htm|swiper|skeleton-elements)\//.test(id.replaceAll('\\', '/')) ? 'celular-framework7' : undefined),
+        chunkFileNames: c => (c.name.startsWith('celular') || !deCelular([c.facadeModuleId?.replaceAll('\\', '/') ?? '']) ? 'assets/[name]-[hash].js' : 'assets/celular-[name]-[hash].js'),
+        assetFileNames: a => (/Celular/.test(a.names?.[0] ?? '') ? 'assets/celular-[name]-[hash][extname]' : 'assets/[name]-[hash][extname]'),
+      },
+    },
+  },
   plugins: [
     vue(),
     VitePWA({
-      registerType: 'autoUpdate',
+      registerType: 'prompt',
       includeAssets: ['favicon.svg', 'favicon-32.png', 'apple-touch-icon.png'],
       manifest: {
         name: 'WOW! Time',
@@ -34,31 +56,14 @@ export default defineConfig({
           { name: 'Solicitar vacaciones', url: '/m/vacaciones', icons: [{ src: 'pwa-192x192.png', sizes: '192x192' }] }
         ]
       },
-      workbox: {
-        navigateFallback: '/index.html',
-        navigateFallbackDenylist: [/^\/api\//],
+      // Service worker propio (src/sw.ts): sin conexión, notificaciones push y actualización controlada por la app
+      strategies: 'injectManifest',
+      srcDir: 'src',
+      filename: 'sw.ts',
+      injectManifest: {
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
         // La librería de verificación facial (~3 MB) solo se descarga en el teléfono de quien la usa
         globIgnores: ['**/human.esm-*.js'],
-        runtimeCaching: [
-          {
-            // Verificación facial: librería y modelos (~13 MB), una sola descarga por dispositivo
-            urlPattern: ({ url }) => url.pathname.startsWith('/modelos/') || /\/human\.esm-[^/]+\.js$/.test(url.pathname),
-            handler: 'CacheFirst',
-            options: { cacheName: 'verificacion-facial', expiration: { maxEntries: 30, maxAgeSeconds: 60 * 60 * 24 * 60 } }
-          },
-          {
-            // Últimos datos para abrir sin conexión (solo lecturas)
-            urlPattern: ({ url, request }) => url.pathname.startsWith('/api/v1/') && request.method === 'GET' && !url.pathname.includes('/eventos/'),
-            handler: 'NetworkFirst',
-            options: { cacheName: 'api-lecturas', networkTimeoutSeconds: 6, expiration: { maxEntries: 300, maxAgeSeconds: 60 * 60 * 24 * 3 } }
-          },
-          {
-            urlPattern: ({ url }) => url.hostname.endsWith('tile.openstreetmap.org'),
-            handler: 'CacheFirst',
-            options: { cacheName: 'mapa', expiration: { maxEntries: 400, maxAgeSeconds: 60 * 60 * 24 * 14 } }
-          }
-        ]
       },
       devOptions: { enabled: false }
     })

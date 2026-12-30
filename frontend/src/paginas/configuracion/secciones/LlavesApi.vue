@@ -164,7 +164,7 @@ async function revocar(x: Llave) {
 </template>
 
 <style scoped>
-.ayuda-api code, .instrucciones code { background: #fff; padding: 1px 6px; border-radius: 4px; color: var(--titulo); }
+.ayuda-api code, .instrucciones code { background: var(--blanco); padding: 1px 6px; border-radius: 4px; color: var(--titulo); }
 .instrucciones { align-items: flex-start; }
 .instrucciones a, .ayuda-api a { word-break: break-all; }
 .prefijo { font-size: 13px; background: var(--gris-100); padding: 3px 8px; border-radius: 6px; color: var(--titulo); white-space: nowrap; }

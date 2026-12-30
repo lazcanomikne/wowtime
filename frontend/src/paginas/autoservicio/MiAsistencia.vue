@@ -146,7 +146,7 @@ onMounted(() => { cargarHoy(); cargarMes(); cargarIncidencias() })
               <div class="accion">
                 <template v-if="hoy.siguiente && jornada.permiteApp">
                   <button class="btn btn-primario btn-g btn-bloque" data-prueba="ir-registrar" @click="router.push('/m/asistencia')">
-                    <Icono n="reloj" :t="22" />Registrar {{ hoy.siguiente === 'Entrada' ? 'entrada' : 'salida' }}
+                    <Icono :n="jornada.requiereRostro ? 'rostro' : 'reloj'" :t="22" />Registrar {{ hoy.siguiente === 'Entrada' ? 'entrada' : 'salida' }}
                   </button>
                   <p class="muted pequeno centro">{{ hoy.mensaje }}</p>
                 </template>
@@ -171,9 +171,9 @@ onMounted(() => { cargarHoy(); cargarMes(); cargarIncidencias() })
             </div>
 
             <div class="indicadores">
-              <div class="ind"><span class="ind-ic" style="background:#dff5e6;color:#0d8a49"><Icono n="calendario" :t="20" /></span><div><b>{{ resumen?.diasTrabajados ?? '—' }}</b><small>Días trabajados</small></div></div>
-              <div class="ind"><span class="ind-ic" style="background:#d6eef0;color:#11937a"><Icono n="checkCirculo" :t="20" /></span><div><b>{{ resumen ? resumen.puntualidad + '%' : '—' }}</b><small>Puntualidad</small></div></div>
-              <div class="ind"><span class="ind-ic" style="background:#fde7d6;color:#f26913"><Icono n="reloj" :t="20" /></span><div><b>{{ resumen?.retardos ?? '—' }}</b><small>Retardos</small></div></div>
+              <div class="ind"><span class="ind-ic" style="background:var(--tinte-verde-1);color:var(--verde-texto)"><Icono n="calendario" :t="20" /></span><div><b>{{ resumen?.diasTrabajados ?? '—' }}</b><small>Días trabajados</small></div></div>
+              <div class="ind"><span class="ind-ic" style="background:var(--tinte-teal-1);color:var(--teal-texto)"><Icono n="checkCirculo" :t="20" /></span><div><b>{{ resumen ? resumen.puntualidad + '%' : '—' }}</b><small>Puntualidad</small></div></div>
+              <div class="ind"><span class="ind-ic" style="background:var(--tinte-naranja-1);color:#f26913"><Icono n="reloj" :t="20" /></span><div><b>{{ resumen?.retardos ?? '—' }}</b><small>Retardos</small></div></div>
               <div class="ind"><span class="ind-ic" style="background:var(--rojo-claro);color:var(--rojo)"><Icono n="alertaCirculo" :t="20" /></span><div><b>{{ resumen?.faltas ?? '—' }}</b><small>Faltas</small></div></div>
             </div>
 

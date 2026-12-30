@@ -32,7 +32,7 @@ const f = reactive({
   pin: '', crearUsuario: true,
   esquema: {
     modalidad: 'Presencial' as Modalidad, centroBaseSucursalId: (s.sucursalId ?? null) as number | null,
-    diasOficina: [1, 2, 3, 4, 5] as number[], diasRemotos: [] as number[], registroPermitido: 'TerminalYApp' as Registro, requiereFoto: false, requiereRostro: false
+    diasOficina: [1, 2, 3, 4, 5] as number[], diasRemotos: [] as number[], registroPermitido: 'TerminalYApp' as Registro, requiereFoto: false, requiereRostro: true
   }
 })
 const nombreActual = ref('')
@@ -437,7 +437,7 @@ const err = (k: string) => errores.value[k]
             </div>
           </div>
           <label class="casilla"><input v-model="f.esquema.requiereFoto" type="checkbox" />Requiere foto de evidencia al registrar asistencia</label>
-          <label class="casilla"><input v-model="f.esquema.requiereRostro" type="checkbox" data-prueba="requiere-rostro" />Requiere verificación facial al registrar desde la app</label>
+          <label class="casilla"><input v-model="f.esquema.requiereRostro" type="checkbox" data-prueba="requiere-rostro" />Checa con reconocimiento facial desde la app (quítalo solo si la persona usará otro medio)</label>
         </div>
       </section>
 
@@ -481,11 +481,11 @@ const err = (k: string) => errores.value[k]
 .req { color: var(--rojo); }
 .mayus { text-transform: uppercase; }
 .opciones { display: flex; gap: 10px; flex-wrap: wrap; }
-.opcion { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 18px; border-radius: var(--radio-s); border: 1px solid var(--gris-300); background: #fff; color: var(--titulo); font-size: 15px; font-weight: 500; }
+.opcion { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 18px; border-radius: var(--radio-s); border: 1px solid var(--gris-300); background: var(--blanco); color: var(--titulo); font-size: 15px; font-weight: 500; }
 .opcion:hover { border-color: var(--gris-400); }
 .opcion.sel { border-color: var(--verde); background: var(--verde-suave); color: var(--verde-texto); font-weight: 650; box-shadow: 0 0 0 1px var(--verde) inset; }
 .dias { display: flex; gap: 6px; flex-wrap: wrap; }
-.dia { width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--gris-300); background: #fff; color: var(--titulo); font-weight: 600; font-size: 15px; }
+.dia { width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--gris-300); background: var(--blanco); color: var(--titulo); font-weight: 600; font-size: 15px; }
 .dia:hover:not(:disabled) { border-color: var(--verde); }
 .dia.sel { background: var(--verde-osc); border-color: var(--verde-osc); color: #fff; }
 .remoto .dia.sel { background: var(--azul); border-color: var(--azul); }

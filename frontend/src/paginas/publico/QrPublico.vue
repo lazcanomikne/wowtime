@@ -6,6 +6,8 @@ import { api, ErrorApi } from '@/api'
 import { fechaLarga, hora } from '@/utils/formato'
 import Icono from '@/componentes/Icono.vue'
 import Qr from '@/componentes/Qr.vue'
+import { oscuro } from '@/utils/tema'
+import logoOscuro from '@/assets/marca/logo-oscuro.svg'
 import logoClaro from '@/assets/marca/logo-claro.svg'
 
 interface Publico {
@@ -44,7 +46,7 @@ const mapa = computed(() => d.value?.direccion ? `https://www.google.com/maps/se
 <template>
   <main class="qr-publico">
     <div class="contenedor">
-      <img :src="logoClaro" alt="WOW! Time" class="logo" />
+      <img :src="oscuro ? logoOscuro : logoClaro" alt="WOW! Time" class="logo" />
 
       <div v-if="cargando" class="tarjeta centro">
         <div class="spinner" style="margin: 30px auto" />
@@ -117,7 +119,7 @@ const mapa = computed(() => d.value?.direccion ? `https://www.google.com/maps/se
 .principal { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 24px 20px; }
 .titulo { font-size: 26px; font-weight: 800; letter-spacing: -.02em; color: var(--titulo); overflow-wrap: anywhere; }
 .instruccion { font-size: 16px; color: var(--texto-2); margin-top: 4px; }
-.qr-caja { margin: 20px 0 16px; padding: 14px; border-radius: 18px; border: 1px solid var(--gris-200); background: #fff; box-shadow: var(--sombra); max-width: 100%; }
+.qr-caja { margin: 20px 0 16px; padding: 14px; border-radius: 18px; border: 1px solid var(--gris-200); background: var(--blanco); box-shadow: var(--sombra); max-width: 100%; }
 .qr-caja :deep(.qr) { max-width: 100%; height: auto !important; }
 .qr-caja.inactivo :deep(.qr) { opacity: .15; filter: grayscale(1); }
 .vigencia { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; background: var(--verde-claro); color: var(--verde-texto); font-weight: 650; font-size: 15px; }

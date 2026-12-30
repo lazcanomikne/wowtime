@@ -189,10 +189,10 @@ const otorgadosRef = (x: any) => Math.max(Number(x.otorgados) || 0, 1)
     <!-- ───── Resumen ───── -->
     <template v-if="tab === 'resumen'">
       <section class="kpis">
-        <button class="tarjeta kpi-t" @click="irTab('solicitudes')"><div class="kpi"><span class="kpi-icono" style="background:#fdf0cf;color:#c27a12"><Icono n="documento" :t="28" /></span><div><p class="kpi-titulo">Solicitudes pendientes</p><p class="kpi-valor">{{ kpi?.solicitudesPendientes ?? '—' }}</p></div></div></button>
-        <button class="tarjeta kpi-t" @click="irTab('calendario')"><div class="kpi"><span class="kpi-icono" style="background:#dff5e6;color:#0d8a49"><Icono n="palmera" :t="28" /></span><div><p class="kpi-titulo">Personas de vacaciones hoy</p><p class="kpi-valor">{{ kpi?.vacacionesHoy ?? '—' }}</p></div></div></button>
-        <button class="tarjeta kpi-t" @click="irTab('politicas', { orden: 'fechaLimite' })"><div class="kpi"><span class="kpi-icono" style="background:#fde7d6;color:#f26913"><Icono n="reloArena" :t="28" /></span><div><p class="kpi-titulo">Días por vencer</p><p class="kpi-valor">{{ kpi ? num(kpi.diasPorVencer, 1) : '—' }}</p></div></div></button>
-        <button class="tarjeta kpi-t" @click="irTab('calendario')"><div class="kpi"><span class="kpi-icono" style="background:#dcecfb;color:#2f74d6"><Icono n="personas" :t="28" /></span><div class="crecer"><p class="kpi-titulo">Cobertura de equipo</p><p class="kpi-valor">{{ kpi?.cobertura ?? '—' }}%</p><div class="barra" style="max-width:150px;margin-top:8px"><span :style="{ width: (kpi?.cobertura ?? 0) + '%' }" /></div></div></div></button>
+        <button class="tarjeta kpi-t" @click="irTab('solicitudes')"><div class="kpi"><span class="kpi-icono" style="background:var(--tinte-ambar-1);color:var(--ambar)"><Icono n="documento" :t="28" /></span><div><p class="kpi-titulo">Solicitudes pendientes</p><p class="kpi-valor">{{ kpi?.solicitudesPendientes ?? '—' }}</p></div></div></button>
+        <button class="tarjeta kpi-t" @click="irTab('calendario')"><div class="kpi"><span class="kpi-icono" style="background:var(--tinte-verde-1);color:var(--verde-texto)"><Icono n="palmera" :t="28" /></span><div><p class="kpi-titulo">Personas de vacaciones hoy</p><p class="kpi-valor">{{ kpi?.vacacionesHoy ?? '—' }}</p></div></div></button>
+        <button class="tarjeta kpi-t" @click="irTab('politicas', { orden: 'fechaLimite' })"><div class="kpi"><span class="kpi-icono" style="background:var(--tinte-naranja-1);color:#f26913"><Icono n="reloArena" :t="28" /></span><div><p class="kpi-titulo">Días por vencer</p><p class="kpi-valor">{{ kpi ? num(kpi.diasPorVencer, 1) : '—' }}</p></div></div></button>
+        <button class="tarjeta kpi-t" @click="irTab('calendario')"><div class="kpi"><span class="kpi-icono" style="background:var(--tinte-azul-1);color:#2f74d6"><Icono n="personas" :t="28" /></span><div class="crecer"><p class="kpi-titulo">Cobertura de equipo</p><p class="kpi-valor">{{ kpi?.cobertura ?? '—' }}%</p><div class="barra" style="max-width:150px;margin-top:8px"><span :style="{ width: (kpi?.cobertura ?? 0) + '%' }" /></div></div></div></button>
       </section>
 
       <div class="rejilla">
@@ -411,7 +411,7 @@ const otorgadosRef = (x: any) => Math.max(Number(x.otorgados) || 0, 1)
 .filtros { gap: 10px; }
 .area { width: auto; min-width: 170px; }
 .mes-sel { position: relative; }
-.pop { position: absolute; top: calc(100% + 6px); left: 0; z-index: 40; background: #fff; border: 1px solid var(--gris-200); border-radius: 12px; box-shadow: var(--sombra-m); padding: 10px; width: 260px; }
+.pop { position: absolute; top: calc(100% + 6px); left: 0; z-index: 40; background: var(--blanco); border: 1px solid var(--gris-200); border-radius: 12px; box-shadow: var(--sombra-m); padding: 10px; width: 260px; }
 .meses { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
 .meses button { border: 0; background: var(--gris-50); border-radius: 8px; padding: 8px 0; font-size: 13.5px; }
 .meses button.sel { background: var(--verde); color: #fff; font-weight: 600; }
@@ -443,11 +443,11 @@ const otorgadosRef = (x: any) => Math.max(Number(x.otorgados) || 0, 1)
 .alerta-cob b { color: var(--rojo-texto); }
 .mes-t { min-width: 150px; text-align: center; font-size: 17px; }
 .politicas { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; }
-.critico td { background: #fff7f8; }
+.critico td { background: var(--tinte-rojo-2); }
 .nueva { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
 .sim { margin-top: 12px; font-size: 14px; display: flex; flex-direction: column; gap: 6px; }
 .sim .err { color: var(--rojo-texto); background: var(--rojo-claro); padding: 6px 10px; border-radius: 6px; }
-.sim .avi { color: #8a5a0b; background: var(--ambar-claro); padding: 6px 10px; border-radius: 6px; }
+.sim .avi { color: var(--ambar-texto); background: var(--ambar-claro); padding: 6px 10px; border-radius: 6px; }
 @media (max-width: 1250px) { .rejilla { grid-template-columns: 1fr; } .kpis { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 760px) { .kpis, .nueva { grid-template-columns: 1fr; } }
 </style>

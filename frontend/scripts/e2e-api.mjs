@@ -2,6 +2,7 @@
 // recarga la semilla y escucha en el puerto indicado (5081 por omisión).
 // Uso: node scripts/e2e-api.mjs [puerto] [HH:mm simulada] [origen del front]
 import { spawn, spawnSync } from 'node:child_process'
+import { createECDH } from 'node:crypto'
 import { readFileSync, existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import path from 'node:path'
@@ -19,6 +20,10 @@ if (!env.ConnectionStrings__Pruebas) { console.error('Falta ConnectionStrings__P
 env.ConnectionStrings__Default = env.ConnectionStrings__Pruebas
 env.Cors__Origenes = origen
 if (horaSimulada) { const d = new Date(); env.Reloj__Simular = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}T${horaSimulada}:00` }
+// Llaves push de un solo uso: nunca se usan las reales en pruebas
+const llaves = createECDH('prime256v1'); llaves.generateKeys()
+env.Push__ClavePublica = llaves.getPublicKey('base64url')
+env.Push__ClavePrivada = Buffer.from(llaves.getPrivateKey('hex').padStart(64, '0'), 'hex').toString('base64url')
 env.Tareas__Deshabilitar = 'true'
 env.ASPNETCORE_ENVIRONMENT = 'Development'
 env.Archivos__Ruta = path.join(raiz, '..', '..', '..', 'wowtime-data', 'archivos-pruebas')

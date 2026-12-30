@@ -17,7 +17,7 @@ interface Fila {
 
 const s = useSesion()
 const esMovil = useEsMovil()
-const conEncabezadoMovil = computed(() => esMovil.value && !s.esGestion)
+const conEncabezadoMovil = computed(() => esMovil.value)
 const rutaVacaciones = computed(() => (esMovil.value ? '/m/vacaciones' : '/mis-vacaciones'))
 const puedeAprobar = computed(() => s.tiene('aprobaciones.decidir'))
 
@@ -142,7 +142,7 @@ function descripcion(f: Fila) {
 .encabezado { margin-bottom: 0; }
 .accesos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
 .acceso {
-  display: flex; align-items: center; gap: 14px; padding: 18px 20px; background: #fff; border: 1px solid var(--gris-200); border-radius: var(--radio);
+  display: flex; align-items: center; gap: 14px; padding: 18px 20px; background: var(--blanco); border: 1px solid var(--gris-200); border-radius: var(--radio);
   box-shadow: var(--sombra); color: var(--titulo); text-decoration: none !important; transition: border-color .15s, box-shadow .15s;
 }
 .acceso:hover { border-color: var(--verde-borde); box-shadow: var(--sombra-m); }
@@ -162,9 +162,9 @@ function descripcion(f: Fila) {
 .lista { display: flex; flex-direction: column; gap: 10px; }
 .fila-solicitud {
   display: flex; align-items: center; gap: 14px; padding: 14px 16px; border: 1px solid var(--gris-200); border-radius: var(--radio);
-  background: #fff; color: var(--titulo); text-decoration: none !important; transition: background .15s, border-color .15s; min-width: 0;
+  background: var(--blanco); color: var(--titulo); text-decoration: none !important; transition: background .15s, border-color .15s; min-width: 0;
 }
-.fila-solicitud:hover { background: #fafbfd; border-color: var(--gris-300); }
+.fila-solicitud:hover { background: var(--gris-50); border-color: var(--gris-300); }
 .fila-solicitud b { display: block; font-size: 15.5px; font-weight: 700; }
 .fila-solicitud small { display: block; color: var(--texto-2); font-size: 14px; }
 .textos { min-width: 0; }

@@ -55,7 +55,7 @@ const plantilla = computed(() => `${props.compacto ? 190 : 230}px repeat(${dias.
 .lt { display: flex; flex-direction: column; }
 .fila-lt { display: grid; align-items: center; min-height: 54px; border-bottom: 1px solid var(--gris-100); position: relative; }
 .fila-lt.cab { min-height: 44px; border-bottom: 1px solid var(--gris-200); }
-.celda-nombre { grid-column: 1; grid-row: 1; padding: 6px 10px 6px 0; position: sticky; left: 0; background: #fff; z-index: 2; height: 100%; display: flex; align-items: center; }
+.celda-nombre { grid-column: 1; grid-row: 1; padding: 6px 10px 6px 0; position: sticky; left: 0; background: var(--blanco); z-index: 2; height: 100%; display: flex; align-items: center; }
 .dia { grid-row: 1; display: flex; flex-direction: column; align-items: center; font-size: 11.5px; color: var(--texto-3); line-height: 1.2; padding: 4px 0; }
 .dia b { font-size: 13px; color: var(--titulo); font-weight: 600; }
 .dia.fds { color: var(--gris-400); }
@@ -64,13 +64,13 @@ const plantilla = computed(() => `${props.compacto ? 190 : 230}px repeat(${dias.
 .dia.fest b { color: var(--naranja); }
 .fondo { grid-row: 1; align-self: stretch; }
 .fondo.fds { background: var(--gris-50); }
-.fondo.fest { background: #fff6ec; }
+.fondo.fest { background: var(--tinte-naranja-2); }
 .fondo.hoy { background: rgba(10, 170, 74, .06); }
 .barra-lt { grid-row: 1; height: 30px; border-radius: 7px; border: 0; margin: 0 2px; padding: 0 10px; font-size: 12.5px; font-weight: 600; text-align: left; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; z-index: 1; cursor: pointer; }
 .barra-lt span { overflow: hidden; text-overflow: ellipsis; display: block; }
 .barra-lt.corta { padding: 0 4px; font-size: 0; }
-.apr { background: #d4f4e2; color: #087f38; border-left: 4px solid var(--verde); }
-.pen { background: #fdf0cf; color: #946108; border-left: 4px solid #f3a51c; }
-.per { background: #dde9fb; color: #2550a8; border-left: 4px solid var(--azul-punto); }
-.inc { background: #fbdde0; color: #b11e24; border-left: 4px solid var(--rojo); }
+.apr { background: var(--tinte-verde-1); color: var(--verde-texto); border-left: 4px solid var(--verde); }
+.pen { background: var(--tinte-ambar-1); color: var(--ambar-texto); border-left: 4px solid #f3a51c; }
+.per { background: var(--tinte-azul-1); color: var(--azul); border-left: 4px solid var(--azul-punto); }
+.inc { background: var(--tinte-rojo-1); color: var(--rojo-texto); border-left: 4px solid var(--rojo); }
 </style>

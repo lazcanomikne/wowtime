@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import { api, tokens } from '@/api'
+import { desactivarPush, numeroEnIcono } from '@/utils/push'
 
 export interface Me {
   id: number; email: string; nombre: string; roles: string[]; rolesTexto: string[]; permisos: string[]
@@ -69,6 +70,10 @@ export const useSesion = defineStore('sesion', () => {
 
   async function salir() {
     const t = tokens.leer()
+    // El equipo deja de recibir avisos de esta persona y no guarda sus datos para quien entre después
+    await desactivarPush({ servidor: false, olvidar: false }).catch(() => {})
+    numeroEnIcono(0)
+    if ('caches' in window) await caches.delete('api-lecturas').catch(() => {})
     try { if (t?.renovacion) await api.post('/auth/logout', { tokenRenovacion: t.renovacion }) } catch { /* sin conexión */ }
     tokens.guardar(null)
     me.value = null

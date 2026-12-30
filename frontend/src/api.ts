@@ -7,6 +7,8 @@ export class ErrorApi extends Error {
   constructor(public status: number, public codigo: string, mensaje: string, public detalles?: any) { super(mensaje) }
 }
 
+const sinConexion = () => new ErrorApi(0, 'sin_conexion', 'No se pudo conectar con el servidor. Revisa tu conexión e intenta de nuevo.')
+
 interface Tokens { acceso: string; renovacion: string; expira: string }
 const CLAVE = 'wt.sesion'
 
@@ -29,11 +31,12 @@ async function renovar(): Promise<boolean> {
   renovando ??= (async () => {
     try {
       const r = await fetch(`${BASE}/auth/refresh`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tokenRenovacion: t.renovacion }) })
+      if (r.status >= 500) throw sinConexion() // el servidor se está reiniciando: la sesión sigue siendo válida
       if (!r.ok) return false
       const s = await r.json()
       tokens.guardar({ acceso: s.tokenAcceso, renovacion: s.tokenRenovacion, expira: s.expira })
       return true
-    } catch { return false } finally { setTimeout(() => (renovando = null), 0) }
+    } catch (e) { throw e instanceof ErrorApi ? e : sinConexion() } finally { setTimeout(() => (renovando = null), 0) }
   })()
   return renovando
 }
@@ -60,7 +63,7 @@ async function solicitud<T>(metodo: string, ruta: string, cuerpo?: unknown, opci
   try {
     r = await fetch(`${BASE}${ruta}`, { method: metodo, headers, body })
   } catch {
-    throw new ErrorApi(0, 'sin_conexion', 'No se pudo conectar con el servidor. Revisa tu conexión e intenta de nuevo.')
+    throw sinConexion()
   }
   if (r.status === 401 && opciones.reintento !== false && t?.renovacion && !ruta.startsWith('/auth/')) {
     if (await renovar()) return solicitud<T>(metodo, ruta, cuerpo, { ...opciones, reintento: false })

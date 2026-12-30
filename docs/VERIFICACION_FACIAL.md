@@ -1,6 +1,16 @@
 # Verificación facial al registrar asistencia
 
-Al registrar entrada o salida desde la app, WOW! Time puede exigir que el colaborador verifique su rostro con la cámara del teléfono.
+Al registrar entrada o salida desde la app, en celular o computadora, el colaborador verifica su rostro con la cámara. Desde el 30 de diciembre de 2026 es la regla general.
+
+## Reglas vigentes (30 de diciembre de 2026)
+- **Obligatorio por omisión:** todos los esquemas que permiten la app exigen rostro. La migración `RostroObligatorio` lo activa en los existentes. RH puede exceptuar a una persona en su esquema; las terminales y el registro manual de RH no cambian.
+- **Primera vez:** la pantalla de checar muestra el aviso, pide el consentimiento y registra el rostro ahí mismo.
+- **Mientras RH revisa:** ya se puede checar, si el rostro coincide con el registro enviado. La checada queda "por confirmar" (`SimilitudRostro` con valor y `RostroVerificado` vacío). Al aprobar pasa a verificada; al rechazar, a no verificada. RH lo ve con un sello en Asistencia.
+- **Un solo gesto:** al terminar el escaneo se registra la checada; no hay un segundo botón.
+- **Escáner (`componentes/rostro/escaner.ts`):** dibuja los 468 puntos reales que calcula el modelo, con color según su profundidad. **No es LiDAR:** la profundidad se estima desde la cámara normal; una página web no tiene acceso al sensor.
+- **Límites:** el parpadeo y el filtro contra fotos frenan una foto impresa o en pantalla, pero no garantizan detener un video de la persona. La prueba de vida la hace el equipo de quien checa. No equivale a un lector biométrico certificado.
+
+Donde el resto del documento diga "aprobado" como requisito para checar, aplican estas reglas.
 
 ## Cómo funciona
 
@@ -84,5 +94,6 @@ El lector facial de InovaOS sigue funcionando aparte. Sus checadas se importan c
 ## Pruebas
 
 - **Back:** `VerificacionFacialTests` cubre el consentimiento, la revisión de RH, la coincidencia y el rechazo, y el retiro. Usa patrones sintéticos.
+- **Flujo completo:** `e2e/rostro.spec.ts` y `e2e/recorridos.spec.ts` registran y checan con un rostro sintético (una máscara matemática que solo existe en la prueba), y comprueban que otra cara se rechaza.
 - **Navegador:** `e2e/rostro.spec.ts` usa la cámara simulada de Chromium y comprueba que la librería y los modelos cargan y analizan el video.
 - **Lo que no se automatiza:** no se descargan fotos de personas, así que la coincidencia con un rostro real se valida en un teléfono.

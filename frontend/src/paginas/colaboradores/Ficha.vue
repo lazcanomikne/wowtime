@@ -301,15 +301,15 @@ function copiar(t: string) { navigator.clipboard?.writeText(t); ui.avisar('Copia
 .lado { display: flex; flex-direction: column; gap: 22px; align-items: flex-end; }
 .editar { height: 44px; }
 .mas { position: relative; }
-.menu { position: absolute; right: 0; top: calc(100% + 6px); background: #fff; border: 1px solid var(--gris-200); border-radius: 12px; box-shadow: var(--sombra-m); padding: 6px; min-width: 230px; z-index: 30; }
+.menu { position: absolute; right: 0; top: calc(100% + 6px); background: var(--blanco); border: 1px solid var(--gris-200); border-radius: 12px; box-shadow: var(--sombra-m); padding: 6px; min-width: 230px; z-index: 30; }
 .menu.derecha { right: 0; }
 .menu button { display: flex; gap: 10px; align-items: center; width: 100%; padding: 10px 12px; border: 0; background: none; border-radius: 8px; text-align: left; font-size: 14.5px; color: var(--titulo); }
 .menu button:hover { background: var(--gris-100); }
 .menu button.peligro { color: var(--rojo-texto); }
-.cumple { display: flex; align-items: center; gap: 16px; background: #e4f8f4; border-radius: 12px; padding: 16px 70px 16px 22px; position: relative; min-width: 350px; }
-.cumple b { display: block; color: #0a7a5a; font-size: 16px; }
-.cumple span { color: #0b5d48; font-size: 15px; }
-.pastel { color: #0c9b78; }
+.cumple { display: flex; align-items: center; gap: 16px; background: var(--tinte-verde-1); border-radius: 12px; padding: 16px 70px 16px 22px; position: relative; min-width: 350px; }
+.cumple b { display: block; color: var(--teal-texto); font-size: 16px; }
+.cumple span { color: var(--teal-texto); font-size: 15px; }
+.pastel { color: var(--teal-texto); }
 .confeti i { position: absolute; width: 4px; height: 10px; border-radius: 2px; }
 .confeti i:nth-child(1) { right: 26px; top: 14px; background: #f5b301; transform: rotate(30deg); }
 .confeti i:nth-child(2) { right: 16px; top: 22px; background: #e5484d; transform: rotate(-20deg); }
@@ -325,11 +325,11 @@ function copiar(t: string) { navigator.clipboard?.writeText(t); ui.avisar('Copia
 .esquema div { display: grid; grid-template-columns: 168px 1fr; align-items: center; }
 .esquema dt { display: flex; align-items: center; gap: 12px; color: var(--texto-2); font-size: 14px; white-space: nowrap; }
 .esquema dd { margin: 0; color: var(--titulo); font-size: 14.5px; }
-.asig { background: #f0faf7; border-radius: 10px; padding: 14px; }
-.asig-ico { width: 54px; height: 54px; border-radius: 50%; background: #d8f3ea; color: #0c8e6c; display: grid; place-items: center; }
+.asig { background: var(--tinte-verde-2); border-radius: 10px; padding: 14px; }
+.asig-ico { width: 54px; height: 54px; border-radius: 50%; background: var(--tinte-verde-1); color: var(--teal-texto); display: grid; place-items: center; }
 .asig b { display: block; font-size: 17px; color: var(--titulo); }
 .asig .crecer span { font-size: 15px; }
-.motivo { display: flex; gap: 12px; align-items: center; border-top: 1px solid #d8ece5; margin-top: 14px; padding-top: 12px; font-size: 14.5px; }
+.motivo { display: flex; gap: 12px; align-items: center; border-top: 1px solid var(--verde-borde); margin-top: 14px; padding-top: 12px; font-size: 14.5px; }
 .hoy { display: flex; align-items: center; gap: 18px; }
 .hoy > div { display: flex; flex-direction: column; gap: 4px; }
 .hoy-ico { width: 54px; height: 54px; border-radius: 50%; background: #0c9b78; color: #fff; display: grid; place-items: center; }
@@ -338,7 +338,7 @@ function copiar(t: string) { navigator.clipboard?.writeText(t); ui.avisar('Copia
 .est-g { height: 36px; padding: 0 16px; font-size: 15px; }
 .disp { gap: 16px; }
 .disp div { display: flex; flex-direction: column; font-size: 14.5px; }
-.vac-ico, .exp-ico { width: 72px; height: 72px; border-radius: 50%; background: #e0f6ee; color: #0c8e6c; display: grid; place-items: center; flex-shrink: 0; }
+.vac-ico, .exp-ico { width: 72px; height: 72px; border-radius: 50%; background: var(--tinte-verde-1); color: var(--teal-texto); display: grid; place-items: center; flex-shrink: 0; }
 .dias-g { display: block; font-size: 28px; font-weight: 800; color: var(--titulo); }
 .disp-t { font-size: 18px; color: var(--texto-2); }
 .proxima { display: flex; align-items: center; gap: 14px; margin-top: 16px; background: var(--gris-50); border-radius: 10px; padding: 12px 16px; color: var(--titulo); text-decoration: none !important; }
@@ -348,8 +348,8 @@ function copiar(t: string) { navigator.clipboard?.writeText(t); ui.avisar('Copia
 .docs { font-size: 16px; }
 .docs b { font-weight: 650; }
 .alerta-doc { display: flex; gap: 14px; align-items: center; width: 100%; margin-top: 18px; padding: 14px 16px; border: 0; border-radius: 10px; background: var(--rojo-claro); text-align: left; color: var(--rojo-texto); }
-.alerta-doc b { display: block; color: #c4161c; font-size: 15.5px; }
-.alerta-doc span span { color: #7a3a3c; font-size: 13.5px; }
+.alerta-doc b { display: block; color: var(--rojo-texto); font-size: 15.5px; }
+.alerta-doc span span { color: var(--rojo-texto); font-size: 13.5px; }
 .alerta-ico { width: 34px; height: 34px; border-radius: 50%; background: #e1262c; color: #fff; display: grid; place-items: center; font-weight: 800; flex-shrink: 0; }
 .linea { list-style: none; padding: 0; margin: 0; position: relative; }
 .linea li { display: flex; gap: 16px; padding-bottom: 18px; position: relative; }

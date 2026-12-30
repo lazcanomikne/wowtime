@@ -118,7 +118,7 @@ function otro() { inv.value = null; f.value = vacio() }
 .anfitrion small { display: block; font-size: 12px; color: var(--texto-3); }
 .anfitrion b { display: block; font-size: 15px; color: var(--titulo); }
 .frase { display: block; font-size: 12px; color: var(--verde-texto); margin-top: 2px; }
-.qr-prev { display: flex; align-items: center; gap: 16px; background: #fff; border: 1px solid var(--gris-200); border-radius: 12px; padding: 14px; }
+.qr-prev { display: flex; align-items: center; gap: 16px; background: var(--blanco); border: 1px solid var(--gris-200); border-radius: 12px; padding: 14px; }
 .qr-ico { width: 84px; height: 84px; border: 2px dashed var(--gris-300); border-radius: 10px; display: grid; place-items: center; color: var(--gris-400); flex-shrink: 0; }
 .qr-prev b { font-size: 16px; color: var(--titulo); }
 .qr-prev p { font-size: 13.5px; color: var(--texto-2); margin-top: 4px; }

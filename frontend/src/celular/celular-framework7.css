@@ -1,0 +1,8 @@
+@import 'framework7/css';
+@import 'framework7/components/popup/css';
+@import 'framework7/components/sheet/css';
+@import 'framework7/components/preloader/css';
+@import 'framework7/components/pull-to-refresh/css';
+
+/* Framework7 estira todos los botones; las pantallas propias definen su ancho */
+button { width: auto; }

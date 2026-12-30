@@ -45,6 +45,8 @@ public class UsuarioActual(IHttpContextAccessor http) : IUsuarioActualAccessor
     public int? UsuarioId => int.TryParse(P?.FindFirstValue("uid"), out var v) ? v : null;
     public int? ColaboradorId => int.TryParse(P?.FindFirstValue("cid"), out var v) ? v : null;
     public string Nombre => P?.FindFirstValue("name") ?? "";
+    /// <summary>Sesión (dispositivo) desde la que se llama.</summary>
+    public Guid SesionId => Guid.TryParse(P?.FindFirstValue("ses"), out var v) ? v : Guid.Empty;
     public bool EsLlaveApi => P?.FindFirstValue("tipo") == "llave";
     /// <summary>Canal de la operación cuando una integración actúa en nombre del usuario (por ejemplo "InovaOS").</summary>
     public string? Canal => P?.FindFirstValue("canal");
@@ -116,14 +118,16 @@ public class ServicioTokens(IOptions<OpcionesJwt> opt, AppDb db, IReloj reloj)
         return await db.RolPermisos.Where(x => r.Contains(x.Rol)).Select(x => x.Permiso).Distinct().ToArrayAsync();
     }
 
-    public async Task<(string acceso, string renovacion, DateTime expira, string[] permisos)> Emitir(Usuario u)
+    public async Task<(string acceso, string renovacion, DateTime expira, string[] permisos)> Emitir(Usuario u, string? dispositivo = null, TokenRenovacion? anterior = null)
     {
+        var sesion = anterior is { SesionId: var g } && g != Guid.Empty ? g : Guid.NewGuid();
         var permisos = await PermisosDe(u.Roles);
         var claims = new List<Claim>
         {
             new("uid", u.Id.ToString()),
             new("name", u.Nombre),
             new("tipo", "usuario"),
+            new("ses", sesion.ToString()),
             new(JwtRegisteredClaimNames.Sub, u.Id.ToString()),
         };
         if (u.ColaboradorId is int c) claims.Add(new("cid", c.ToString()));
@@ -141,7 +145,8 @@ public class ServicioTokens(IOptions<OpcionesJwt> opt, AppDb db, IReloj reloj)
         db.TokensRenovacion.Add(new TokenRenovacion
         {
             UsuarioId = u.Id, TokenHash = Hash.Sha256(renovacion), CreadoEn = reloj.Ahora,
-            Expira = reloj.Ahora.AddDays(opt.Value.DiasRenovacion)
+            Expira = reloj.Ahora.AddDays(opt.Value.DiasRenovacion),
+            SesionId = sesion, InicioSesion = anterior?.InicioSesion ?? anterior?.CreadoEn ?? reloj.Ahora, Dispositivo = dispositivo ?? anterior?.Dispositivo
         });
         await db.SaveChangesAsync();
         return (acceso, renovacion, expira, permisos);

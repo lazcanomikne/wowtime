@@ -22,7 +22,7 @@ const route = useRoute()
 const router = useRouter()
 const esMovil = useEsMovil()
 const { ocupado, ejecutar } = useAccion()
-const conBarra = computed(() => esMovil.value && !s.esGestion)
+const conBarra = computed(() => esMovil.value)
 const yo = computed(() => s.me?.colaborador?.id ?? null)
 
 type Pestana = 'integrantes' | 'incidencias' | 'hoy'
@@ -107,7 +107,7 @@ const resumenHoy = computed(() => {
     retardos: f.filter(x => x.j?.estadoEntrada === 'Retardo').length, sinRegistro: f.filter(x => !x.j).length
   }
 })
-const ORIGEN: Record<string, string> = { App: 'App móvil', Terminal: 'Terminal', Kiosco: 'Quiosco', Rh: 'Captura de RH' }
+const ORIGEN: Record<string, string> = { App: 'App', Terminal: 'Terminal', Kiosco: 'Quiosco', Rh: 'Captura de RH' }
 </script>
 
 <template>

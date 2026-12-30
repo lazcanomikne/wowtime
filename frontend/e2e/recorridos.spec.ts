@@ -1,24 +1,31 @@
 import { test } from '@playwright/test'
-import { MOVIL, api, confirmar, elegirDia, entrar, expect, iso, lunesEn } from './utilidades'
+import { MOVIL, api, confirmar, elegirDia, entrar, expect, iso, lunesEn, registrarRostro, rostroSintetico } from './utilidades'
 
 test.describe.configure({ mode: 'serial' })
 
-test('1. Un colaborador registra entrada y salida desde el teléfono', async ({ browser }) => {
-  const p = await entrar(browser, 'maria.fernandez@wowtime.mx', MOVIL)
-  await expect(p.locator('.inferior')).toBeVisible()
+test('1. Un colaborador registra su rostro y checa entrada y salida desde el teléfono', async ({ browser }) => {
+  const p = await entrar(browser, 'maria.fernandez@wowtime.mx', { ...MOVIL, permissions: ['geolocation', 'camera'] })
+  await rostroSintetico(p)
+  await expect(p.getByRole('navigation', { name: 'Navegación principal' })).toBeVisible()
   await expect(p.getByText('Registrar entrada')).toBeVisible()
   await p.click('[data-prueba="boton-registrar"]')
   await expect(p.getByText('Ubicación validada')).toBeVisible()
+  await registrarRostro(p)
   await expect(p.getByText('Tu ubicación está dentro del área autorizada')).toBeVisible()
+  await expect(p.locator('[data-prueba="rostro-en-revision"]')).toBeVisible()
   await p.click('[data-prueba="confirmar-registro"]')
+  await expect(p.getByText('100 % de coincidencia')).toBeVisible({ timeout: 30_000 })
+  await expect(p.getByRole('dialog')).toBeHidden()
   await expect(p.getByRole('heading', { name: 'Entrada registrada' })).toBeVisible()
+  await expect(p.getByText('Rostro por confirmar')).toBeVisible()
 
   await p.goto('/')
   await expect(p.getByText('Registrar salida')).toBeVisible()
   await p.click('[data-prueba="boton-registrar"]')
   await expect(p.getByText('Ubicación validada')).toBeVisible()
   await p.click('[data-prueba="confirmar-registro"]')
-  await expect(p.getByRole('heading', { name: 'Salida registrada' })).toBeVisible()
+  await expect(p.getByRole('heading', { name: 'Salida registrada' })).toBeVisible({ timeout: 30_000 })
+  await expect(p.getByRole('dialog')).toBeHidden()
   await p.goto('/')
   await expect(p.locator('.registrar.hecho')).toContainText('Jornada concluida')
   await p.context().close()

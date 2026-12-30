@@ -42,6 +42,8 @@ builder.Services.AddScoped<TareasProgramadas>();
 builder.Services.AddScoped<Semilla>();
 builder.Services.AddScoped<SemillaEmpresa>();
 builder.Services.AddHostedService<TrabajadorTareas>();
+builder.Services.AddHttpClient<EnviadorPush>(c => c.Timeout = TimeSpan.FromSeconds(15)).ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false });
+builder.Services.AddHostedService<TrabajadorPush>();
 builder.Services.AddScoped<WowTime.Api.Services.Integracion.IOrigenInova, WowTime.Api.Services.Integracion.SqlOrigenInova>();
 builder.Services.AddScoped<WowTime.Api.Services.Integracion.MigradorInova>();
 builder.Services.AddHostedService<WowTime.Api.Services.Integracion.TrabajadorInovaOS>();
@@ -140,6 +142,16 @@ if (args.Contains("migrar-inovaos") || args.Contains("importar-checadas"))
     else inf = await mig.ImportarChecadas();
     foreach (var kv in inf.Conteos) Console.WriteLine($"{kv.Key}: {kv.Value}");
     foreach (var a in inf.Avisos) Console.WriteLine($"Aviso: {a}");
+    return;
+}
+
+// Comando de consola: genera las llaves de notificaciones push para el .env
+if (args.Contains("llaves-push"))
+{
+    using var ec = System.Security.Cryptography.ECDsa.Create(System.Security.Cryptography.ECCurve.NamedCurves.nistP256);
+    var k = ec.ExportParameters(true);
+    Console.WriteLine($"Push__ClavePublica={Hash.Base64Url([4, .. k.Q.X!, .. k.Q.Y!])}");
+    Console.WriteLine($"Push__ClavePrivada={Hash.Base64Url(k.D!)}");
     return;
 }
 

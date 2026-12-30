@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { useRoute } from 'vue-router'
 import Icono from '@/componentes/Icono.vue'
+import { oscuro } from '@/utils/tema'
+import logoOscuro from '@/assets/marca/logo-oscuro.svg'
 import logoClaro from '@/assets/marca/logo-claro.svg'
 const route = useRoute()
 </script>
@@ -8,7 +10,7 @@ const route = useRoute()
 <template>
   <main class="no-encontrado">
     <div class="caja">
-      <img :src="logoClaro" alt="WOW! Time" class="logo" />
+      <img :src="oscuro ? logoOscuro : logoClaro" alt="WOW! Time" class="logo" />
       <p class="codigo">404</p>
       <h1 class="titulo-pagina">Página no encontrada</h1>
       <p class="subtitulo-pagina">La dirección <code>{{ route.fullPath }}</code> no existe o ya no está disponible.</p>

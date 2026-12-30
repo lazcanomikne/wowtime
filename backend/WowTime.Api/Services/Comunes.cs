@@ -75,7 +75,7 @@ public class Notificador(AppDb db, IReloj reloj, CanalEventos eventos)
         db.Notificaciones.Add(new Notificacion
         {
             UsuarioId = usuarioId, Tipo = tipo, Titulo = titulo, Mensaje = mensaje, Enlace = enlace,
-            CreadaEn = reloj.Ahora, ClaveUnica = claveUnica
+            CreadaEn = reloj.Ahora, ClaveUnica = claveUnica, PushPendiente = true
         });
         eventos.PublicarUsuario(usuarioId, "notificacion", new { titulo });
     }

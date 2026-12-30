@@ -165,6 +165,7 @@ Si la sesión se reinicia: leer este archivo y `docs/DECISIONES.md`, y retomar e
 - [x] Revisión de RH en la ficha (aprobar, rechazar con motivo, eliminar); nadie revisa su propio registro
 - [x] Checada con verificación cuando el esquema la exige; el servidor compara y registra los intentos fallidos
 - [x] Borrado de datos biométricos al retirar el consentimiento, al rechazar y en la baja
+- [x] Checar entrada y salida con reconocimiento facial y escaneo 3D, en celular y computadora
 - [ ] Probar en teléfonos reales (Android y iPhone) con HTTPS y ajustar el umbral si hace falta
 - [ ] Revisión del texto del aviso por el área legal
 
@@ -173,6 +174,18 @@ Si la sesión se reinicia: leer este archivo y `docs/DECISIONES.md`, y retomar e
 - [x] Checadas y visitas ficticias al día con `Demo__Activa=true`
 - [x] Candado: no se cargan datos ficticios sobre una base con datos reales
 
+## Versión para celular y perfil (rama `movil-framework7`, sin publicar)
+- [x] Detección de teléfono y estructura con Framework7; computadora y tableta conservan la suya
+- [x] Pantallas nuevas: Inicio, Registrar asistencia, Solicitar vacaciones y Perfil
+- [x] Menú inferior flotante de vidrio y hoja con todas las secciones
+- [x] Apariencia automática, clara y oscura en todo el sistema
+- [x] Perfil: apariencia, notificaciones por categoría, equipos con sesión, permisos, versión e instalación
+- [x] Actualización sin reinstalar (service worker propio)
+- [x] Notificaciones push (servidor, suscripción y avisos)
+- [x] Bienvenida que pide ubicación, notificaciones e instalación
+- [ ] Probar en teléfonos reales (Android y iPhone) con HTTPS: push, instalación, desenfoque del menú y reconocimiento facial con personas
+- [ ] Publicar: migraciones en la base de la demo, llaves push en IIS, front en Vercel
+
 ## Publicación (ver docs/DESPLIEGUE.md)
 - [x] Front en Vercel con el subdominio `wowtime.inovatech.com.mx`
 - [x] API en IIS, sitio propio `WowTimeApi`, solo interno en el puerto 5080
@@ -180,6 +193,7 @@ Si la sesión se reinicia: leer este archivo y `docs/DECISIONES.md`, y retomar e
 
 ## Cómo se verificó
 
-- **Back**: 53 pruebas xUnit (`backend/WowTime.Tests`): reglas puras (días hábiles con el caso obligatorio del 15 al 19 de septiembre de 2026 = 3, traslapes, estado de asistencia, geocerca, vigencia y firma del QR, vigencia de documentos, antigüedad, cobertura, festivos) y recorridos de la API contra PostgreSQL (ruta Gerente → RH, flujo completo con saldo y calendario, delegación y separación de funciones, autoaprobación, saldo insuficiente, traslapes y liberación de saldo, colaborador sin supervisor, entrada y salida con geocerca, invitado con QR, documento con alerta, permisos y alcance por sucursal, llaves de API, recuperación y cambio de contraseña, tareas programadas idempotentes, verificación facial con patrones sintéticos).
-- **Punta a punta**: 5 recorridos en navegador (`frontend/e2e/recorridos.spec.ts`), la verificación facial con cámara simulada (`frontend/e2e/rostro.spec.ts`) y una prueba de humo que recorre todas las pantallas con cada rol sin errores de JavaScript ni respuestas 4xx/5xx (`frontend/e2e/humo.spec.ts`).
+- **Back**: 57 pruebas xUnit (`backend/WowTime.Tests`): reglas puras (días hábiles con el caso obligatorio del 15 al 19 de septiembre de 2026 = 3, traslapes, estado de asistencia, geocerca, vigencia y firma del QR, vigencia de documentos, antigüedad, cobertura, festivos) y recorridos de la API contra PostgreSQL (ruta Gerente → RH, flujo completo con saldo y calendario, delegación y separación de funciones, autoaprobación, saldo insuficiente, traslapes y liberación de saldo, colaborador sin supervisor, entrada y salida con geocerca, invitado con QR, documento con alerta, permisos y alcance por sucursal, llaves de API, recuperación y cambio de contraseña, tareas programadas idempotentes, verificación facial con patrones sintéticos).
+- **Punta a punta**: 5 recorridos en navegador (`frontend/e2e/recorridos.spec.ts`), la versión para celular (`frontend/e2e/celular.spec.ts`), la verificación facial con cámara simulada (`frontend/e2e/rostro.spec.ts`) y una prueba de humo que recorre todas las pantallas con cada rol sin errores de JavaScript ni respuestas 4xx/5xx (`frontend/e2e/humo.spec.ts`).
+- **App instalada** (`npm run e2e:pwa`): compila dos versiones reales y comprueba que abre sin conexión, muestra un aviso push, no interrumpe una captura y se actualiza sola al cambiar de pantalla.
 - **Visual**: capturas de las 11 pantallas diseñadas en `docs/capturas/`, comparadas con `docs/mockups/` (ver `docs/capturas/COMPARACION.md`).

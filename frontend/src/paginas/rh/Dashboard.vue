@@ -91,7 +91,7 @@ const docTexto = (d: any) => d.dias === 0 ? 'Vence hoy' : `Vence en ${d.dias} ${
     <section class="kpis">
       <RouterLink to="/asistencia?tab=registros" class="tarjeta kpi-t" data-prueba="kpi-presentes">
         <div class="kpi">
-          <span class="kpi-icono" style="background:#dff5e6;color:#0d8a49"><Icono n="personas" :t="30" :g="2.2" /></span>
+          <span class="kpi-icono" style="background:var(--tinte-verde-1);color:var(--verde-texto)"><Icono n="personas" :t="30" :g="2.2" /></span>
           <div class="crecer">
             <p class="kpi-titulo">Presentes hoy</p>
             <p class="kpi-valor">{{ r?.presentes.valor ?? '—' }}<span class="kpi-de">de {{ r?.presentes.plantilla ?? '—' }}</span></p>
@@ -101,7 +101,7 @@ const docTexto = (d: any) => d.dias === 0 ? 'Vence hoy' : `Vence en ${d.dias} ${
       </RouterLink>
       <RouterLink to="/asistencia?tab=registros&estado=EnHorario" class="tarjeta kpi-t">
         <div class="kpi">
-          <span class="kpi-icono" style="background:#d6eef0"><span class="reloj-lleno"><Icono n="reloj" :t="22" :g="2.6" /></span></span>
+          <span class="kpi-icono" style="background:var(--tinte-teal-1)"><span class="reloj-lleno"><Icono n="reloj" :t="22" :g="2.6" /></span></span>
           <div class="crecer">
             <p class="kpi-titulo">Asistencia puntual</p>
             <p class="kpi-valor">{{ r?.puntualidad.porcentaje ?? 0 }}%<span class="kpi-de">{{ r?.puntualidad.puntuales ?? 0 }} de {{ r?.puntualidad.entradas ?? 0 }}</span></p>
@@ -111,7 +111,7 @@ const docTexto = (d: any) => d.dias === 0 ? 'Vence hoy' : `Vence en ${d.dias} ${
       </RouterLink>
       <RouterLink to="/asistencia?tab=incidencias" class="tarjeta kpi-t">
         <div class="kpi">
-          <span class="kpi-icono" style="background:#fde7d6"><span class="alerta-llena"><Icono n="alerta" :t="22" :g="2.4" /></span></span>
+          <span class="kpi-icono" style="background:var(--tinte-naranja-1)"><span class="alerta-llena"><Icono n="alerta" :t="22" :g="2.4" /></span></span>
           <div class="crecer">
             <p class="kpi-titulo">Incidencias por revisar</p>
             <p class="kpi-valor">{{ r?.incidencias.porRevisar ?? 0 }}
@@ -123,7 +123,7 @@ const docTexto = (d: any) => d.dias === 0 ? 'Vence hoy' : `Vence en ${d.dias} ${
       </RouterLink>
       <RouterLink to="/visitantes?estado=Dentro" class="tarjeta kpi-t">
         <div class="kpi">
-          <span class="kpi-icono" style="background:#dcecfb;color:#2f74d6"><Icono n="persona" :t="30" :g="2.2" /></span>
+          <span class="kpi-icono" style="background:var(--tinte-azul-1);color:#2f74d6"><Icono n="persona" :t="30" :g="2.2" /></span>
           <div class="crecer">
             <p class="kpi-titulo">Visitantes dentro</p>
             <p class="kpi-valor">{{ r?.visitantes.dentro ?? 0 }}<span class="kpi-de">de {{ r?.visitantes.registradosHoy ?? 0 }} registrados hoy</span></p>
@@ -270,9 +270,9 @@ const docTexto = (d: any) => d.dias === 0 ? 'Vence hoy' : `Vence en ${d.dias} ${
 .encabezado { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; }
 .subt { display: flex; align-items: center; gap: 8px; }
 .hoja { color: #3fbf6f; }
-.banner { display: flex; align-items: center; gap: 18px; background: #dcf4f0; border-radius: 12px; padding: 18px 26px 18px 20px; min-width: 272px; }
-.banner p { font-size: 17px; color: #0b4d45; line-height: 1.35; font-weight: 500; max-width: 190px; }
-.dest { color: #0c9b78; }
+.banner { display: flex; align-items: center; gap: 18px; background: var(--tinte-verde-1); border-radius: 12px; padding: 18px 26px 18px 20px; min-width: 272px; }
+.banner p { font-size: 17px; color: var(--teal-texto); line-height: 1.35; font-weight: 500; max-width: 190px; }
+.dest { color: var(--teal-texto); }
 .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
 .kpi-t { color: inherit; text-decoration: none !important; transition: box-shadow .15s, border-color .15s; padding: 16px 18px 16px !important; }
 .kpi-t:hover { border-color: var(--gris-300); box-shadow: var(--sombra-m); }
@@ -283,7 +283,7 @@ const docTexto = (d: any) => d.dias === 0 ? 'Vence hoy' : `Vence en ${d.dias} ${
 .reloj-lleno { width: 36px; height: 36px; border-radius: 50%; background: #11937a; color: #fff; display: grid; place-items: center; }
 .alerta-llena { width: 40px; height: 40px; border-radius: 50%; background: #f26913; color: #fff; display: grid; place-items: center; padding-bottom: 2px; }
 .variacion { font-size: 15px; font-weight: 600; margin-left: 14px; letter-spacing: 0; }
-.variacion.sube { color: #e23b3b; }
+.variacion.sube { color: var(--rojo); }
 .variacion.baja { color: var(--verde-texto); }
 .rejilla { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 9fr); gap: 20px; align-items: start; }
 .t-s { font-size: 19px; }
@@ -310,7 +310,7 @@ const docTexto = (d: any) => d.dias === 0 ? 'Vence hoy' : `Vence en ${d.dias} ${
 .cumple b { display: block; font-size: 13.5px; color: var(--titulo); line-height: 1.25; }
 .cumple small { display: block; color: var(--texto-3); font-size: 12px; line-height: 1.3; }
 .cumple .fecha { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--texto-2); margin-top: 6px; }
-.mensaje { display: flex; align-items: center; gap: 6px; justify-content: center; background: #e8f7ef; color: #0b6b44; border-radius: 8px; padding: 8px 6px; font-size: 12.5px; font-weight: 500; text-align: center; }
+.mensaje { display: flex; align-items: center; gap: 6px; justify-content: center; background: var(--tinte-verde-2); color: var(--teal-texto); border-radius: 8px; padding: 8px 6px; font-size: 12.5px; font-weight: 500; text-align: center; }
 .mensaje .icono { color: #e5484d; }
 .doble { display: grid; grid-template-columns: minmax(0, 0.79fr) minmax(0, 1fr); gap: 18px; }
 .doble .t-s { font-size: 16.5px; white-space: nowrap; }
@@ -322,7 +322,7 @@ const docTexto = (d: any) => d.dias === 0 ? 'Vence hoy' : `Vence en ${d.dias} ${
 .doc { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--gris-100); color: inherit; text-decoration: none !important; }
 .doc:last-of-type { border-bottom: 0; }
 .doc b { display: block; font-size: 13.5px; font-weight: 600; color: var(--titulo); }
-.vence { display: flex; align-items: center; gap: 4px; color: #e23b3b; font-size: 12.5px; margin-top: 2px; }
+.vence { display: flex; align-items: center; gap: 4px; color: var(--rojo); font-size: 12.5px; margin-top: 2px; }
 .compacta { font-size: 13px; }
 .compacta th, .compacta td { padding: 8px 8px; }
 .subr { text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }

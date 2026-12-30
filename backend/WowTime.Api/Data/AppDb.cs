@@ -45,6 +45,7 @@ public class AppDb(DbContextOptions<AppDb> options, IUsuarioActualAccessor? actu
     public DbSet<Documento> Documentos => Set<Documento>();
     public DbSet<Archivo> Archivos => Set<Archivo>();
     public DbSet<Notificacion> Notificaciones => Set<Notificacion>();
+    public DbSet<SuscripcionPush> SuscripcionesPush => Set<SuscripcionPush>();
     public DbSet<MensajeMarca> MensajesMarca => Set<MensajeMarca>();
     public DbSet<Parametro> Parametros => Set<Parametro>();
     public DbSet<CorreoSaliente> Correos => Set<CorreoSaliente>();
@@ -119,6 +120,11 @@ public class AppDb(DbContextOptions<AppDb> options, IUsuarioActualAccessor? actu
         m.Entity<Documento>().HasIndex(x => new { x.ColaboradorId, x.TipoDocumentoId });
         m.Entity<Notificacion>().HasIndex(x => new { x.UsuarioId, x.Leida });
         m.Entity<Notificacion>().HasIndex(x => x.ClaveUnica).IsUnique();
+        m.Entity<Notificacion>().HasIndex(x => x.PushPendiente).HasFilter("\"PushPendiente\"");
+        m.Entity<SuscripcionPush>(e => { e.HasIndex(x => x.Endpoint).IsUnique(); e.HasIndex(x => x.UsuarioId); e.HasOne(x => x.Usuario).WithMany().HasForeignKey(x => x.UsuarioId).OnDelete(DeleteBehavior.Cascade); });
+        m.Entity<Usuario>().Property(x => x.Tema).HasDefaultValue("auto");
+        m.Entity<Usuario>().Property(x => x.AvisosSilenciados).HasDefaultValueSql("'{}'");
+        m.Entity<TokenRenovacion>().HasIndex(x => new { x.UsuarioId, x.SesionId });
         m.Entity<MensajeMarca>().HasIndex(x => x.Ubicacion);
         m.Entity<Parametro>().HasKey(x => x.Clave);
         m.Entity<EjecucionTarea>().HasIndex(x => new { x.Tarea, x.Fecha }).IsUnique();

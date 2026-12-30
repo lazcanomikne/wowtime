@@ -49,3 +49,13 @@ frontend/src/
 - Formularios: `.campo > label + .entrada`, rejilla `.rejilla-form`.
 - Indicadores: `.kpi`, `.kpi-icono` (círculo de 60 px con fondo claro del color), `.kpi-valor`, `.barra > span`.
 - Calendario: siempre `<Calendario>` (lunes a domingo, L M X J V S D).
+
+## Versión para celular
+- `src/utils/dispositivo.ts` decide la versión. Una ruta con dos pantallas usa `segun(celular, computadora)` en `src/router.ts`.
+- `src/celular/` tiene la estructura (Framework7, menú flotante, hoja de menú, bienvenida). Sus archivos compilados llevan el prefijo `celular-` para que no se guarden en computadoras.
+- Meta de ruta: `movil` = la pantalla ya trae encabezado; `captura` = no se actualiza la app ahí; `refresca` = permite jalar para actualizar.
+- Las piezas del perfil (`src/componentes/perfil/`) se comparten entre `Perfil.vue` y `movil/PerfilMovil.vue`.
+
+## Claro y oscuro
+- Usa siempre variables de `base.css` (`--blanco` es el fondo de tarjeta, `--fondo`, `--titulo`, `--texto`, `--tinte-*`). Un color fijo se ve mal en uno de los dos modos.
+- `npm run capturas -- celular` guarda en `test-results/capturas` las pantallas en ambos modos.

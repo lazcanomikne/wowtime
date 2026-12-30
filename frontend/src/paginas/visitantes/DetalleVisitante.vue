@@ -26,7 +26,7 @@ const ui = useUi()
 const esMovil = useEsMovil()
 const { ocupado, ejecutar } = useAccion()
 const id = computed(() => Number(route.params.id))
-const conEncabezadoMovil = computed(() => esMovil.value && !s.esGestion)
+const conEncabezadoMovil = computed(() => esMovil.value)
 const regreso = computed(() => (s.tiene('visitantes.ver') ? '/visitantes' : '/mis-invitados'))
 
 const { datos: d, cargando, error, cargar } = useCarga(() => api.get<Invitacion>(`/visitantes/invitaciones/${id.value}`))
@@ -219,13 +219,13 @@ async function cancelar() {
 .recorte { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .accesos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .acceso { display: flex; gap: 12px; align-items: center; padding: 12px 14px; border-radius: var(--radio-s); background: var(--gris-50); border: 1px solid var(--gris-200); }
-.acceso-icono { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: #fff; color: var(--texto-3); flex-shrink: 0; }
+.acceso-icono { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: var(--blanco); color: var(--texto-3); flex-shrink: 0; }
 .acceso.hecho { background: var(--verde-suave); border-color: var(--verde-borde); }
 .acceso.hecho .acceso-icono { background: var(--verde); color: #fff; }
-.acceso.salida.hecho { background: var(--azul-claro); border-color: #cfe0f6; }
+.acceso.salida.hecho { background: var(--azul-claro); border-color: var(--azul-borde); }
 .acceso.salida.hecho .acceso-icono { background: var(--azul); }
 .qr-tarjeta { display: flex; flex-direction: column; }
-.qr-caja { position: relative; align-self: center; padding: 14px; border: 1px solid var(--gris-200); border-radius: 16px; background: #fff; margin-bottom: 12px; }
+.qr-caja { position: relative; align-self: center; padding: 14px; border: 1px solid var(--gris-200); border-radius: 16px; background: var(--blanco); margin-bottom: 12px; }
 .qr-caja.inactivo :deep(.qr) { opacity: .18; filter: grayscale(1); }
 .qr-sello { position: absolute; inset: 0; display: grid; place-items: center; }
 .centro { text-align: center; align-self: center; }

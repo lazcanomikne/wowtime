@@ -208,14 +208,14 @@ const filaMia = (x: any) => ({ Aprobada: ['checkCirculo', 'ok', 'Vacaciones apro
 .mitad { display: flex; align-items: center; gap: 20px; flex: 1; }
 .div { width: 1px; height: 64px; background: #cde7d7; margin: 0 26px; }
 .circ { width: 72px; height: 72px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0; }
-.circ.verde { background: #d8f3e4; color: var(--verde-texto); }
-.circ.ambar { background: var(--ambar-circulo); color: #a8670c; }
-.circ.gris { background: #eef2f6; color: var(--navy); width: 58px; height: 58px; }
+.circ.verde { background: var(--tinte-verde-1); color: var(--verde-texto); }
+.circ.ambar { background: var(--ambar-circulo); color: var(--ambar-texto); }
+.circ.gris { background: var(--gris-100); color: var(--titulo); width: 58px; height: 58px; }
 .circ.g { width: 70px; height: 70px; }
 .grande { display: block; font-size: 44px; font-weight: 800; line-height: 1; letter-spacing: -0.02em; }
 .mitad span { font-size: 19px; color: var(--titulo); }
 .verde-t { color: var(--verde-texto) !important; }
-.ambar-t { color: #c98a14 !important; }
+.ambar-t { color: var(--ambar-texto) !important; }
 .badge { font-size: 15.5px; padding: 9px 14px; }
 .badge.mal { display: flex; gap: 8px; align-items: center; background: var(--rojo-claro); color: var(--rojo-texto); border-radius: 8px; font-weight: 600; }
 .fechas { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr); gap: 34px; }
@@ -224,7 +224,7 @@ const filaMia = (x: any) => ({ Aprobada: ['checkCirculo', 'ok', 'Vacaciones apro
 .dot { width: 15px; height: 15px; border-radius: 50%; display: inline-block; }
 .dot.sel { background: var(--verde-osc); }
 .dot.fds { background: var(--gris-100); }
-.dot.otro { background: #f1f3f6; }
+.dot.otro { background: var(--gris-100); }
 .nota { font-size: 13.5px; }
 .campos { display: flex; flex-direction: column; gap: 16px; }
 .fecha-i .entrada { font-size: 16.5px; }
@@ -232,7 +232,7 @@ const filaMia = (x: any) => ({ Aprobada: ['checkCirculo', 'ok', 'Vacaciones apro
 .validaciones { list-style: none; padding: 0; margin: 18px 0 0; display: flex; flex-direction: column; gap: 8px; }
 .validaciones li { display: flex; gap: 8px; align-items: center; font-size: 14px; padding: 9px 12px; border-radius: 8px; }
 .validaciones .err { background: var(--rojo-claro); color: var(--rojo-texto); }
-.validaciones .aviso { background: var(--ambar-claro); color: #8a5a0b; }
+.validaciones .aviso { background: var(--ambar-claro); color: var(--ambar-texto); }
 .res { display: flex; align-items: center; gap: 22px; margin-top: 18px; }
 .periodo { display: block; font-size: 20.5px; color: var(--titulo); font-weight: 700; }
 .habiles { font-size: 17px; color: var(--texto-2); }
@@ -253,13 +253,13 @@ const filaMia = (x: any) => ({ Aprobada: ['checkCirculo', 'ok', 'Vacaciones apro
 .mia b { display: block; font-size: 16px; font-weight: 650; }
 .mia .crecer span { font-size: 15px; color: var(--texto-2); }
 .mia-ico { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0; }
-.mia-ico.ok { background: #d8f3e4; color: var(--verde-texto); }
-.mia-ico.pend { background: #eef2f6; color: var(--navy); }
+.mia-ico.ok { background: var(--tinte-verde-1); color: var(--verde-texto); }
+.mia-ico.pend { background: var(--gris-100); color: var(--titulo); }
 .mia-ico.rech, .mia-ico.canc { background: var(--rojo-claro); color: var(--rojo-texto); }
 .sin-sup { align-items: flex-start; }
-.ico-alerta { width: 40px; height: 40px; border-radius: 50%; background: #fbd5d8; color: var(--rojo-texto); display: grid; place-items: center; flex-shrink: 0; }
+.ico-alerta { width: 40px; height: 40px; border-radius: 50%; background: var(--tinte-rojo-1); color: var(--rojo-texto); display: grid; place-items: center; flex-shrink: 0; }
 .sin-sup b { color: var(--rojo-texto); }
-.sin-sup p { color: #7a3a3c; font-size: 14px; }
+.sin-sup p { color: var(--rojo-texto); font-size: 14px; }
 @media (max-width: 1250px) { .rejilla { grid-template-columns: 1fr; } }
 @media (max-width: 900px) { .fechas { grid-template-columns: 1fr; } .saldo { flex-direction: column; align-items: flex-start; gap: 16px; } .div { display: none; } }
 </style>

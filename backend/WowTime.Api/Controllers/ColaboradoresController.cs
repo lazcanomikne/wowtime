@@ -178,7 +178,7 @@ public class ColaboradoresController : ApiBase
         public EsquemaDto? Esquema { get; set; }
     }
 
-    public record EsquemaDto(Modalidad Modalidad, int? CentroBaseSucursalId, int[] DiasOficina, int[] DiasRemotos, MetodoRegistro RegistroPermitido, bool RequiereFoto, bool RequiereRostro = false);
+    public record EsquemaDto(Modalidad Modalidad, int? CentroBaseSucursalId, int[] DiasOficina, int[] DiasRemotos, MetodoRegistro RegistroPermitido, bool RequiereFoto, bool RequiereRostro = true);
 
     private async Task Validar(ColaboradorDto d, int? id)
     {

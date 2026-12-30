@@ -44,9 +44,9 @@ public class AuthController : ApiBase
         return await Sesion(u);
     }
 
-    private async Task<SesionDto> Sesion(Usuario u)
+    private async Task<SesionDto> Sesion(Usuario u, TokenRenovacion? anterior = null)
     {
-        var (acc, ren, exp, perms) = await Svc<ServicioTokens>().Emitir(u);
+        var (acc, ren, exp, perms) = await Svc<ServicioTokens>().Emitir(u, Equipos.Describir(Request.Headers.UserAgent), anterior);
         return new SesionDto(acc, ren, exp, new UsuarioDto(u.Id, u.Email, u.Nombre, u.ColaboradorId, u.Roles, perms, u.Sucursales, u.DebeCambiarPassword));
     }
 
@@ -61,7 +61,7 @@ public class AuthController : ApiBase
         var u = await Db.Usuarios.FindAsync(t.UsuarioId);
         if (u is null || !u.Activo) throw new ApiException(401, "sesion_expirada", "Tu sesión expiró. Inicia sesión de nuevo.");
         t.RevocadoEn = Reloj.Ahora;
-        return await Sesion(u);
+        return await Sesion(u, t);
     }
 
     /// <summary>Cierra la sesión revocando el token de renovación.</summary>
@@ -70,7 +70,13 @@ public class AuthController : ApiBase
     {
         var h = Hash.Sha256(d.TokenRenovacion ?? "");
         var t = await Db.TokensRenovacion.FirstOrDefaultAsync(x => x.TokenHash == h);
-        if (t is not null) { t.RevocadoEn = Reloj.Ahora; await Db.SaveChangesAsync(); }
+        if (t is not null)
+        {
+            t.RevocadoEn = Reloj.Ahora;
+            await Db.SaveChangesAsync();
+            // Un teléfono sin sesión no debe seguir mostrando avisos de la persona
+            if (t.SesionId != Guid.Empty) await Db.SuscripcionesPush.Where(x => x.UsuarioId == t.UsuarioId && x.SesionId == t.SesionId).ExecuteDeleteAsync();
+        }
         return NoContent();
     }
 
@@ -88,6 +94,7 @@ public class AuthController : ApiBase
         foreach (var t in Db.TokensRenovacion.Where(x => x.UsuarioId == u.Id && x.RevocadoEn == null)) t.RevocadoEn = Reloj.Ahora;
         Bitacora.Registrar(u.ColaboradorId, "seguridad", "Cambio de contraseña", null);
         await Db.SaveChangesAsync();
+        await Db.SuscripcionesPush.Where(x => x.UsuarioId == u.Id).ExecuteDeleteAsync();
         return NoContent();
     }
 
@@ -134,6 +141,7 @@ public class AuthController : ApiBase
         t.UsadoEn = Reloj.Ahora;
         foreach (var r in Db.TokensRenovacion.Where(x => x.UsuarioId == u.Id && x.RevocadoEn == null)) r.RevocadoEn = Reloj.Ahora;
         await Db.SaveChangesAsync();
+        await Db.SuscripcionesPush.Where(x => x.UsuarioId == u.Id).ExecuteDeleteAsync();
         return NoContent();
     }
 }

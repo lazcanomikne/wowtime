@@ -150,6 +150,26 @@ public class Usuario : Auditable
     public string[] Roles { get; set; } = [];
     /// <summary>Sucursales permitidas. Vacío + permiso sucursales.todas = todas.</summary>
     public int[] Sucursales { get; set; } = [];
+    /// <summary>Apariencia elegida: auto (la del teléfono), claro u oscuro.</summary>
+    public string Tema { get; set; } = "auto";
+    /// <summary>Categorías de aviso que no se mandan como notificación al dispositivo (siguen en la campana).</summary>
+    public string[] AvisosSilenciados { get; set; } = [];
+}
+
+/// <summary>Dispositivo que aceptó recibir notificaciones push.</summary>
+public class SuscripcionPush
+{
+    public int Id { get; set; }
+    public int UsuarioId { get; set; }
+    public Usuario? Usuario { get; set; }
+    /// <summary>Sesión desde la que se activó: al cerrarla, el dispositivo deja de recibir avisos.</summary>
+    public Guid SesionId { get; set; }
+    public string Endpoint { get; set; } = "";
+    public string P256dh { get; set; } = "";
+    public string Auth { get; set; } = "";
+    public string? Dispositivo { get; set; }
+    public DateTime CreadaEn { get; set; }
+    public DateTime? UltimoEnvio { get; set; }
 }
 
 public class RolPermiso
@@ -166,6 +186,10 @@ public class TokenRenovacion
     public DateTime Expira { get; set; }
     public DateTime CreadoEn { get; set; }
     public DateTime? RevocadoEn { get; set; }
+    /// <summary>Se conserva al renovar: identifica al mismo dispositivo.</summary>
+    public Guid SesionId { get; set; }
+    public DateTime? InicioSesion { get; set; }
+    public string? Dispositivo { get; set; }
 }
 
 public class TokenRecuperacion
@@ -199,8 +223,8 @@ public class EsquemaTrabajo : Auditable
     public int[] DiasRemotos { get; set; } = [];
     public MetodoRegistro RegistroPermitido { get; set; } = MetodoRegistro.TerminalYApp;
     public bool RequiereFoto { get; set; }
-    /// <summary>Al registrar desde la app debe verificar su rostro contra el registro facial aprobado.</summary>
-    public bool RequiereRostro { get; set; }
+    /// <summary>Al registrar desde la app debe verificar su rostro contra su registro facial. Es la regla general; RH puede exceptuar a una persona.</summary>
+    public bool RequiereRostro { get; set; } = true;
 }
 
 /// <summary>Registro facial de un colaborador (dato biométrico, tratado con su consentimiento expreso).</summary>
@@ -318,6 +342,7 @@ public class RegistroAsistencia
     public long? OrigenId { get; set; }
     /// <summary>Similitud (0 a 1) entre el rostro al checar y el registro facial aprobado.</summary>
     public double? SimilitudRostro { get; set; }
+    /// <summary>true: coincide con un registro aprobado. false: RH rechazó ese registro. Vacío con similitud: coincide, pero RH aún no aprueba el registro facial.</summary>
     public bool? RostroVerificado { get; set; }
 }
 
@@ -602,6 +627,8 @@ public class Notificacion
     public DateTime CreadaEn { get; set; }
     /// <summary>Para que las tareas programadas no dupliquen avisos.</summary>
     public string? ClaveUnica { get; set; }
+    /// <summary>Falta enviarla como notificación push a los dispositivos del usuario.</summary>
+    public bool PushPendiente { get; set; }
 }
 
 public class MensajeMarca : Auditable

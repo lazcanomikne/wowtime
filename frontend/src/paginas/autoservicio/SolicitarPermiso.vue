@@ -26,7 +26,7 @@ const s = useSesion()
 const router = useRouter()
 const esMovil = useEsMovil()
 const { ocupado, ejecutar } = useAccion()
-const conEncabezadoMovil = computed(() => esMovil.value && !s.esGestion)
+const conEncabezadoMovil = computed(() => esMovil.value)
 const hoy = iso(new Date())
 const rutaPersonas = computed(() => (s.tiene('colaboradores.ver') ? '/colaboradores' : '/solicitudes/companeros'))
 
@@ -257,7 +257,7 @@ async function enviar() {
 .columna-principal, .columna-lateral { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
 
 .tipos { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
-.tipo { display: flex; gap: 12px; align-items: flex-start; text-align: left; padding: 14px; border: 1px solid var(--gris-200); border-radius: var(--radio); background: #fff; color: var(--titulo); transition: border-color .15s, background .15s; }
+.tipo { display: flex; gap: 12px; align-items: flex-start; text-align: left; padding: 14px; border: 1px solid var(--gris-200); border-radius: var(--radio); background: var(--blanco); color: var(--titulo); transition: border-color .15s, background .15s; }
 .tipo:hover { border-color: var(--gris-300); }
 .tipo.sel { border-color: var(--verde); background: var(--verde-suave); box-shadow: 0 0 0 3px rgba(10, 170, 74, .12); }
 .tipo b { display: block; font-size: 15px; font-weight: 650; margin-bottom: 6px; }
@@ -288,7 +288,7 @@ async function enviar() {
 .validacion { display: flex; gap: 8px; align-items: flex-start; margin-top: 10px; padding: 10px 12px; border-radius: var(--radio-s); font-size: 14px; }
 .validacion .icono { margin-top: 1px; }
 .validacion.error { background: var(--rojo-claro); color: var(--rojo-texto); }
-.validacion.aviso { background: var(--ambar-claro); color: #8a5a0b; }
+.validacion.aviso { background: var(--ambar-claro); color: var(--ambar-texto); }
 
 .ruta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .aprobador { display: flex; align-items: center; gap: 10px; min-width: 0; }

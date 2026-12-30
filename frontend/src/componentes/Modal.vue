@@ -28,8 +28,8 @@ onBeforeUnmount(() => { document.removeEventListener('keydown', tecla); document
 </template>
 
 <style scoped>
-.velo { position: fixed; inset: 0; background: rgba(12, 20, 48, .45); display: grid; place-items: center; z-index: 200; padding: 16px; animation: aparecer .15s; }
-.modal { background: #fff; border-radius: 14px; width: 100%; max-height: calc(100dvh - 32px); display: flex; flex-direction: column; box-shadow: var(--sombra-m); animation: subir .18s; }
+.velo { position: fixed; inset: 0; background: rgba(12, 20, 48, .45); display: grid; place-items: center; z-index: 14000; padding: 16px; animation: aparecer .15s; }
+.modal { background: var(--blanco); border-radius: 14px; width: 100%; max-height: calc(100dvh - 32px); display: flex; flex-direction: column; box-shadow: var(--sombra-m); animation: subir .18s; }
 .cab { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 20px 22px 6px; }
 .cuerpo { padding: 14px 22px 20px; overflow-y: auto; }
 .pie { display: flex; justify-content: flex-end; gap: 10px; padding: 14px 22px; border-top: 1px solid var(--gris-200); flex-wrap: wrap; }

@@ -3,6 +3,7 @@
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import Icono from '@/componentes/Icono.vue'
+import SelloRostro from '@/componentes/rostro/SelloRostro.vue'
 import Persona from '@/componentes/Persona.vue'
 import Estado from '@/componentes/Estado.vue'
 import Modal from '@/componentes/Modal.vue'
@@ -21,7 +22,7 @@ const TABS: { clave: Tab; texto: string }[] = [
   { clave: 'asignaciones', texto: 'Asignaciones temporales' },
 ]
 const ORIGENES: Record<string, [string, string]> = {
-  App: ['App móvil', 'celular'], Terminal: ['Terminal', 'terminal'], Kiosco: ['Quiosco', 'monitor'], Rh: ['Manual (RH)', 'fichaPersona'],
+  App: ['App', 'celular'], Terminal: ['Terminal', 'terminal'], Kiosco: ['Quiosco', 'monitor'], Rh: ['Manual (RH)', 'fichaPersona'],
 }
 const MODALIDADES: Record<string, string> = { Presencial: 'Presencial', HomeOffice: 'Home office', Hibrido: 'Híbrido' }
 const TIPOS_ASIG: Record<string, string> = { HomeOffice: 'casa', OtraSucursal: 'edificio', Comision: 'maletin' }
@@ -234,7 +235,7 @@ const subtitulo = computed(() => `${fechaLarga(new Date(), true)}${s.sucursal ? 
       <section class="kpis" aria-label="Indicadores de hoy">
         <button class="tarjeta kpi-t" :class="{ sel: !estado && fecha === hoyIso }" @click="filtrarEstado('')">
           <div class="kpi">
-            <span class="kpi-icono" style="background:#dff5e6;color:#0d8a49"><Icono n="personas" :t="28" :g="2.2" /></span>
+            <span class="kpi-icono" style="background:var(--tinte-verde-1);color:var(--verde-texto)"><Icono n="personas" :t="28" :g="2.2" /></span>
             <div class="crecer">
               <p class="kpi-titulo">Presentes hoy</p>
               <p class="kpi-valor">{{ kpis?.presentes ?? '—' }}<span class="kpi-de">de {{ kpis?.plantilla ?? '—' }}</span></p>
@@ -244,7 +245,7 @@ const subtitulo = computed(() => `${fechaLarga(new Date(), true)}${s.sucursal ? 
         </button>
         <button class="tarjeta kpi-t" :class="{ sel: estado === 'EnHorario' }" @click="filtrarEstado('EnHorario')">
           <div class="kpi">
-            <span class="kpi-icono" style="background:#d6eef0;color:#11937a"><Icono n="checkCirculo" :t="28" :g="2.2" /></span>
+            <span class="kpi-icono" style="background:var(--tinte-teal-1);color:var(--teal-texto)"><Icono n="checkCirculo" :t="28" :g="2.2" /></span>
             <div class="crecer">
               <p class="kpi-titulo">En horario</p>
               <p class="kpi-valor">{{ kpis?.enHorario ?? '—' }}<span class="kpi-de">{{ kpis?.puntualidad ?? 0 }}% puntual</span></p>
@@ -254,7 +255,7 @@ const subtitulo = computed(() => `${fechaLarga(new Date(), true)}${s.sucursal ? 
         </button>
         <button class="tarjeta kpi-t" :class="{ sel: estado === 'Retardo' }" @click="filtrarEstado('Retardo')">
           <div class="kpi">
-            <span class="kpi-icono" style="background:#fde7d6;color:#f26913"><Icono n="reloj" :t="28" :g="2.2" /></span>
+            <span class="kpi-icono" style="background:var(--tinte-naranja-1);color:#f26913"><Icono n="reloj" :t="28" :g="2.2" /></span>
             <div class="crecer">
               <p class="kpi-titulo">Retardos</p>
               <p class="kpi-valor">{{ kpis?.retardos ?? '—' }}<span class="kpi-de">{{ resumen?.incidencias.abiertas ?? 0 }} incidencias abiertas</span></p>
@@ -317,7 +318,7 @@ const subtitulo = computed(() => `${fechaLarga(new Date(), true)}${s.sucursal ? 
                 <td class="nowrap">{{ horasTexto(j) }}</td>
                 <td class="nowrap">{{ MODALIDADES[j.modalidad] ?? j.modalidad }}</td>
                 <td>
-                  <div class="origen"><Icono :n="ORIGENES[j.origen]?.[1] ?? 'reloj'" :t="18" /><div><b>{{ ORIGENES[j.origen]?.[0] ?? j.origen }}</b><small v-if="j.dispositivo || j.lugarAutorizado">{{ j.dispositivo ?? j.lugarAutorizado }}</small></div></div>
+                  <div class="origen"><Icono :n="ORIGENES[j.origen]?.[1] ?? 'reloj'" :t="18" /><div><b>{{ ORIGENES[j.origen]?.[0] ?? j.origen }}</b><small v-if="j.dispositivo || j.lugarAutorizado">{{ j.dispositivo ?? j.lugarAutorizado }}</small></div><SelloRostro :similitud="j.similitudRostro" :verificado="j.rostroVerificado" /></div>
                 </td>
                 <td>
                   <div class="estados">
@@ -345,7 +346,7 @@ const subtitulo = computed(() => `${fechaLarga(new Date(), true)}${s.sucursal ? 
                   <td><Persona :p="c.colaborador" /></td>
                   <td class="nowrap"><b class="hora">{{ hora(c.hora) }}</b><small class="bloque muted">{{ c.tipo === 'Entrada' ? 'Entrada' : 'Salida' }} · {{ fechaCorta(c.fechaLocal, false) }}</small></td>
                   <td>
-                    <div class="origen"><Icono :n="ORIGENES[c.origen]?.[1] ?? 'reloj'" :t="18" /><div><b>{{ ORIGENES[c.origen]?.[0] ?? c.origen }}</b><small v-if="c.dispositivo">{{ c.dispositivo }}</small></div></div>
+                    <div class="origen"><Icono :n="ORIGENES[c.origen]?.[1] ?? 'reloj'" :t="18" /><div><b>{{ ORIGENES[c.origen]?.[0] ?? c.origen }}</b><small v-if="c.dispositivo">{{ c.dispositivo }}</small></div><SelloRostro :similitud="c.similitudRostro" :verificado="c.rostroVerificado" /></div>
                   </td>
                   <td>
                     <a v-if="c.latitud != null && c.longitud != null" :href="enlaceMapa(c)" target="_blank" rel="noopener" class="mapa" @click.stop>
@@ -536,14 +537,14 @@ button.kpi-t:hover { border-color: var(--gris-300); box-shadow: var(--sombra-m);
 .foto img { width: 44px; height: 44px; border-radius: 8px; object-fit: cover; display: block; border: 1px solid var(--gris-200); }
 .der { text-align: right; }
 .acciones { display: flex; gap: 8px; justify-content: flex-end; }
-tr.resaltada td { background: #fff8e6; }
+tr.resaltada td { background: var(--tinte-ambar-2); }
 tr.resaltada td:first-child { box-shadow: inset 3px 0 0 var(--naranja); }
 .rango-f { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--texto-2); }
 .tipo-asig { display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; font-weight: 500; color: var(--titulo); }
 .icono-asig { width: 34px; height: 34px; border-radius: 50%; background: var(--verde-claro); color: var(--verde-texto); display: grid; place-items: center; }
 .formulario { gap: 16px; }
 .segmentos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.segmentos button { height: 46px; border-radius: var(--radio-s); border: 1px solid var(--gris-300); background: #fff; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600; color: var(--texto-2); }
+.segmentos button { height: 46px; border-radius: var(--radio-s); border: 1px solid var(--gris-300); background: var(--blanco); display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600; color: var(--texto-2); }
 .segmentos button.sel { border-color: var(--verde); background: var(--verde-suave); color: var(--verde-texto); box-shadow: 0 0 0 1px var(--verde); }
 
 @media (max-width: 1200px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
