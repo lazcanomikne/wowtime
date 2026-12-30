@@ -1,6 +1,21 @@
 # Despliegue
 
-Durante el desarrollo todo corre en local. Estos son los pasos para publicar el back en IIS (este servidor) y el front en Vercel cuando se autorice.
+Estos son los pasos para publicar el back en IIS (este servidor) y el front en Vercel.
+
+## Estado actual (demo, desde el 2026-12-30)
+
+| Parte | Dónde está |
+| --- | --- |
+| Front | Vercel, `https://wowtime.inovatech.com.mx`; se publica solo al subir a `main` |
+| API | IIS de este servidor: sitio y grupo `WowTimeApi`, carpeta `C:\inetpub\wowtime-api`, puerto 5080 solo interno (127.0.0.1 y ::1) |
+| Conexión | Túnel temporal de Cloudflare hacia `http://localhost:5080`, indicado en `frontend/vercel.json` |
+| Base | PostgreSQL local (`wowtime-postgres`, base `wowtime` con datos ficticios) |
+
+Se creó con `.\publicar-iis.ps1 -CrearSitio -CopiarEnv -SoloLocal -Puerto 5080`.
+
+- **Publicar cambios del código o del `.env`:** `.\publicar-iis.ps1 -CopiarEnv -Puerto 5080`, desde `backend` y como administrador. La API lee la copia del `.env` que está en `C:\inetpub\wowtime-api`, no la del proyecto. Hay un corte de unos 15 segundos.
+- **Al reiniciar el servidor** la API arranca sola y espera hasta 90 s a PostgreSQL. **El túnel no:** hay que abrir otro y poner su dirección en `vercel.json`.
+- **Quitar el sitio:** borrar el sitio y el grupo `WowTimeApi` en IIS y la carpeta `C:\inetpub\wowtime-api`. No depende de ningún otro sitio.
 
 ## 1. Base de datos (PostgreSQL)
 
@@ -36,7 +51,7 @@ Requisitos: rol IIS y el **ASP.NET Core Hosting Bundle de .NET 10** (ya instalad
    cd backend
    .\publicar-iis.ps1 -CrearSitio -CopiarEnv -Puerto 7030 -HostName api.tudominio.mx
    ```
-   El script ejecuta `dotnet publish`, crea el grupo de aplicaciones `WowTimeApi` (sin código administrado, *AlwaysRunning*, sin tiempo de inactividad) y el sitio `WowTimeApi`, da permisos al grupo sobre la carpeta de archivos y arranca el sitio. **No modifica otros sitios.** Para actualizar, vuelve a correrlo sin `-CrearSitio`.
+   El script ejecuta `dotnet publish`, crea el grupo de aplicaciones `WowTimeApi` (sin código administrado, *AlwaysRunning*, sin tiempo de inactividad) y el sitio `WowTimeApi`, da permisos al grupo sobre la carpeta de archivos y arranca el sitio. **No modifica otros sitios.** Para actualizar, vuelve a correrlo sin `-CrearSitio`. Compila aparte antes de detener el sitio y siempre lo deja encendido, aunque algo falle. Con `-SoloLocal` atiende solo dentro del servidor.
 
 3. Verifica: `https://api.tudominio.mx/api/v1/salud` y la documentación en `/api/docs`.
 

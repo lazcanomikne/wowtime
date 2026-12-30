@@ -158,7 +158,9 @@ if (args.Contains("migrar") || args.Contains("semilla") || args.Contains("demo")
         Environment.ExitCode = 1;
         return;
     }
-    if (args.Contains("demo"))
+    if (args.Contains("demo") && args.Contains("--contrasena"))
+        Console.WriteLine($"Contraseña de Demo__Password aplicada a {await scope.ServiceProvider.GetRequiredService<SemillaEmpresa>().CambiarContrasena()} cuentas.");
+    else if (args.Contains("demo"))
     {
         await scope.ServiceProvider.GetRequiredService<SemillaEmpresa>().Cargar(args.Contains("--reiniciar"));
         Console.WriteLine("Empresa de demostración cargada: 50 colaboradores.");
@@ -174,6 +176,7 @@ if (args.Contains("migrar") || args.Contains("semilla") || args.Contains("demo")
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AppDb>();
+    await EsperarBase(db, app.Logger);
     if (cfg["Db:MigrarAlIniciar"] != "false") await db.Database.MigrateAsync();
     await scope.ServiceProvider.GetRequiredService<Semilla>().Catalogos();
 }
@@ -195,6 +198,23 @@ app.MapGet("/", () => Results.Redirect("/api/docs")).AllowAnonymous().ExcludeFro
 app.MapGet("/api/v1/salud", () => Results.Ok(new { estado = "ok", hora = DateTime.UtcNow })).AllowAnonymous().WithTags("Sistema");
 
 app.Run();
+
+// Al reiniciar el servidor, IIS puede arrancar antes que PostgreSQL: espera hasta 90 s (el límite de arranque de IIS es de 120 s).
+// Los demás errores (contraseña, base inexistente) no se esperan: los reporta la migración.
+static async Task EsperarBase(AppDb db, ILogger log)
+{
+    var limite = DateTime.UtcNow.AddSeconds(90);
+    while (true)
+    {
+        try { var con = db.Database.GetDbConnection(); await con.OpenAsync(); await con.CloseAsync(); return; }
+        catch (Npgsql.NpgsqlException ex) when (ex.IsTransient && DateTime.UtcNow < limite)
+        {
+            log.LogWarning("PostgreSQL aún no responde; se reintenta en 3 s. {Motivo}", ex.Message);
+            await Task.Delay(TimeSpan.FromSeconds(3));
+        }
+        catch (Npgsql.NpgsqlException) { return; }
+    }
+}
 
 public partial class Program;
 

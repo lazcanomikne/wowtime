@@ -20,8 +20,10 @@ if (-not (Test-Path (Join-Path $api '.env'))) {
   Write-Host "Falta backend\WowTime.Api\.env. Copia .env.example como .env y llena la cadena de conexión y Jwt__Clave." -ForegroundColor Red
   exit 1
 }
+# Con la API publicada en IIS (publicar-iis.ps1), el puerto 5080 es de HTTP.sys (PID 4): solo se inicia el front
+$enIis = [bool](Get-NetTCPConnection -State Listen -LocalPort 5080 -ErrorAction SilentlyContinue | Where-Object OwningProcess -eq 4)
 # Si otra copia ya ocupa los puertos, la API nueva no arrancaría y Vite se movería de puerto en silencio
-$ocupados = Get-NetTCPConnection -State Listen -LocalPort 5080, 5173 -ErrorAction SilentlyContinue
+$ocupados = Get-NetTCPConnection -State Listen -LocalPort 5080, 5173 -ErrorAction SilentlyContinue | Where-Object OwningProcess -ne 4
 if ($ocupados) {
   foreach ($c in ($ocupados | Sort-Object LocalPort -Unique)) {
     $p = Get-Process -Id $c.OwningProcess -ErrorAction SilentlyContinue
@@ -44,9 +46,13 @@ $codigo = $LASTEXITCODE
 Pop-Location
 if ($codigo -ne 0) { exit $codigo }
 
+$procApi = $null
+if ($enIis) { Write-Host "La API ya corre en IIS (http://localhost:5080). Para publicar cambios del código: backend\publicar-iis.ps1" -ForegroundColor Green }
+else {
 Write-Host "Iniciando API en http://localhost:5080 (documentación: http://localhost:5080/api/docs)" -ForegroundColor Green
 $env:ASPNETCORE_ENVIRONMENT = 'Development'
 $procApi = Start-Process dotnet -ArgumentList "`"$dll`"",'--urls','http://localhost:5080' -WorkingDirectory $api -PassThru -NoNewWindow
+}
 Write-Host "Iniciando front en http://localhost:5173" -ForegroundColor Green
 try {
   Push-Location $front

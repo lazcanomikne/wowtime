@@ -10,7 +10,7 @@ namespace WowTime.Api.Data;
 /// Se carga con el comando "demo --reiniciar". Las personas, correos y documentos son inventados.
 /// Con Demo__Activa=true, <see cref="Completar"/> mantiene al día las checadas y visitas para que la demo no envejezca.
 /// </summary>
-public class SemillaEmpresa(AppDb db, IReloj reloj, Almacen almacen, Semilla semilla, ServicioSaldos saldos, ServicioAsistencia asistencia, Notificador notif, ILogger<SemillaEmpresa> log)
+public class SemillaEmpresa(AppDb db, IReloj reloj, Almacen almacen, Semilla semilla, ServicioSaldos saldos, ServicioAsistencia asistencia, Notificador notif, IConfiguration cfg, ILogger<SemillaEmpresa> log)
 {
     private const string Tz = "America/Monterrey";
     private const string Mty = "Corporativo Monterrey", Slt = "Centro Logístico Saltillo", Gdl = "Oficina Guadalajara";
@@ -19,6 +19,9 @@ public class SemillaEmpresa(AppDb db, IReloj reloj, Almacen almacen, Semilla sem
     private const string PrefijoVisita = "DEMO";
 
     private readonly Random rnd = new(50);
+
+    /// <summary>Demo__Password si está definida (obligatoria si la demo se ve desde Internet); si no, la contraseña pública del repositorio.</summary>
+    private string Contrasena => cfg["Demo:Password"] is { Length: > 0 } p ? p : Semilla.PasswordDemo;
 
     // Anios: antigüedad en años; menos de 1 = nuevo ingreso
     private record Persona(int N, string Nombres, string Apellidos, char Genero, string Puesto, string Area, string Sucursal, string Turno, int? Jefe, double Anios,
@@ -144,7 +147,7 @@ public class SemillaEmpresa(AppDb db, IReloj reloj, Almacen almacen, Semilla sem
         foreach (var p in puestos.Values) foreach (var t in tiposDoc) db.PuestoDocumentos.Add(new PuestoDocumento { PuestoId = p.Id, TipoDocumentoId = t.Id });
 
         // Colaboradores y usuarios: las 50 personas pueden iniciar sesión
-        var pin = Hash.Password("1234"); var pwd = Hash.Password(Semilla.PasswordDemo);
+        var pin = Hash.Password("1234"); var pwd = Hash.Password(Contrasena);
         var col = new Dictionary<int, Colaborador>();
         foreach (var p in Personas)
         {
@@ -205,6 +208,14 @@ public class SemillaEmpresa(AppDb db, IReloj reloj, Almacen almacen, Semilla sem
         await Documentos(col, tiposDoc, hoy);
         await Fichas(col, us, hoy);
         log.LogInformation("Empresa de demostración cargada: {N} colaboradores.", col.Count);
+    }
+
+    /// <summary>Aplica Demo__Password a todas las cuentas y cierra las sesiones abiertas, sin recargar los datos.</summary>
+    public async Task<int> CambiarContrasena()
+    {
+        var hash = Hash.Password(Contrasena);
+        await db.TokensRenovacion.ExecuteDeleteAsync();
+        return await db.Usuarios.ExecuteUpdateAsync(u => u.SetProperty(x => x.PasswordHash, hash));
     }
 
     private static string NombreEquipo(Persona p) => p.Area switch

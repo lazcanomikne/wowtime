@@ -180,6 +180,9 @@ public class MarcoController : ApiBase
     public async Task Eventos(int id, CancellationToken ct)
     {
         Yo.ExigirSucursal(id);
+        // Al detener la API se cierra el canal; si no, IIS espera 90 s a estas conexiones. El navegador se reconecta solo.
+        using var cierre = CancellationTokenSource.CreateLinkedTokenSource(ct, Svc<IHostApplicationLifetime>().ApplicationStopping);
+        ct = cierre.Token;
         var canal = Svc<CanalEventos>();
         var (sid, lector) = canal.Suscribir(id, Yo.UsuarioId);
         Response.Headers.ContentType = "text/event-stream";

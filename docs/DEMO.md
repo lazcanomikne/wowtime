@@ -8,15 +8,15 @@
 cd C:\Desarrollo\SASWOWTIME; .\iniciar.ps1 -Demo
 ```
 
-Borra la base de demostración, carga la empresa con fechas de hoy y arranca el sistema. Tarda cerca de un minuto. Conviene hacerlo antes de cada presentación. Si el sistema ya está corriendo, primero hay que detenerlo.
+Borra la base de demostración, carga la empresa con fechas de hoy y arranca el sistema. Tarda cerca de un minuto. Conviene hacerlo antes de cada presentación. La API corre en IIS y puede seguir encendida; si el front local ya ocupa el puerto 5173, primero hay que cerrarlo.
 
-Para arrancar sin borrar lo que se hizo en la demo: `.\iniciar.ps1`.
+La demo pública (`https://wowtime.inovatech.com.mx`) no necesita `iniciar.ps1`: usa la API de IIS. Ese script solo hace falta para recargar los datos o usar el front local en `http://localhost:5173`.
 
 El comando se detiene sin borrar nada si la base conectada tiene datos reales migrados de InovaOS.
 
 ## Cuentas
 
-Contraseña de todas: **`WowTime2026!`**. PIN del quiosco: `1234`. Las 50 personas pueden iniciar sesión con `nombre.apellido@wowtime.mx`, sin acentos; por ejemplo `julian.ponce@wowtime.mx`.
+Contraseña de todas: la de `Demo__Password` en `backend/WowTime.Api/.env`; si está vacía, `WowTime2026!`, que es pública y solo sirve en la red local. Para cambiarla sin recargar los datos: editar `Demo__Password` y correr `dotnet bin/local/WowTime.Api.dll demo --contrasena` desde `backend/WowTime.Api` (después de un `iniciar.ps1`, que lo compila). PIN del quiosco: `1234`. Las 50 personas pueden iniciar sesión con `nombre.apellido@wowtime.mx`, sin acentos; por ejemplo `julian.ponce@wowtime.mx`.
 
 | Perfil | Correo | Persona | Qué mostrar |
 | --- | --- | --- | --- |
@@ -77,4 +77,4 @@ Integracion__InovaOS__MigrarCadaHora=true
 Demo__Activa=false
 ```
 
-Después, reiniciar con `.\iniciar.ps1` (sin `-Demo`).
+Después, publicar el cambio en IIS con `backend\publicar-iis.ps1 -CopiarEnv -Puerto 5080`. **Ojo:** esa API es la que atiende la dirección pública; no lo hagas mientras el sitio de Vercel apunte a este servidor, o los datos reales quedarían accesibles desde internet.

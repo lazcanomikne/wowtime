@@ -173,6 +173,11 @@ Si la sesión se reinicia: leer este archivo y `docs/DECISIONES.md`, y retomar e
 - [x] Checadas y visitas ficticias al día con `Demo__Activa=true`
 - [x] Candado: no se cargan datos ficticios sobre una base con datos reales
 
+## Publicación (ver docs/DESPLIEGUE.md)
+- [x] Front en Vercel con el subdominio `wowtime.inovatech.com.mx`
+- [x] API en IIS, sitio propio `WowTimeApi`, solo interno en el puerto 5080
+- [ ] Dirección pública fija para la API (hoy es un túnel temporal que se reabre tras cada reinicio)
+
 ## Cómo se verificó
 
 - **Back**: 53 pruebas xUnit (`backend/WowTime.Tests`): reglas puras (días hábiles con el caso obligatorio del 15 al 19 de septiembre de 2026 = 3, traslapes, estado de asistencia, geocerca, vigencia y firma del QR, vigencia de documentos, antigüedad, cobertura, festivos) y recorridos de la API contra PostgreSQL (ruta Gerente → RH, flujo completo con saldo y calendario, delegación y separación de funciones, autoaprobación, saldo insuficiente, traslapes y liberación de saldo, colaborador sin supervisor, entrada y salida con geocerca, invitado con QR, documento con alerta, permisos y alcance por sucursal, llaves de API, recuperación y cambio de contraseña, tareas programadas idempotentes, verificación facial con patrones sintéticos).
