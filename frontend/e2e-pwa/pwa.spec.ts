@@ -66,3 +66,18 @@ test('La app instalada se actualiza sola, abre sin conexión y recibe notificaci
   expect(errores).toEqual([])
   await ctx.close()
 })
+
+test('La computadora no descarga la versión para celular y abre sin conexión', async ({ browser }) => {
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } })
+  const p = await ctx.newPage()
+  const deCelular: string[] = []
+  p.on('request', r => { if (/\/assets\/celular-/.test(r.url())) deCelular.push(r.url()) })
+  await p.goto('/login')
+  await p.evaluate(() => navigator.serviceWorker.ready.then(() => 0))
+  await p.waitForFunction(() => !!navigator.serviceWorker.controller)
+  expect(deCelular).toEqual([])
+  await ctx.setOffline(true)
+  await p.reload()
+  await expect(p.locator('#email')).toBeVisible()
+  await ctx.close()
+})

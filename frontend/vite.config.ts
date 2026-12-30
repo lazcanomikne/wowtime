@@ -23,7 +23,8 @@ export default defineConfig({
     target: 'es2022',
     rollupOptions: {
       output: {
-        manualChunks: id => (/node_modules\/(framework7|framework7-vue|dom7|ssr-window|htm|swiper|skeleton-elements)\//.test(id.replaceAll('\\', '/')) ? 'celular-framework7' : undefined),
+        // Lo compartido va en su propio archivo; si no, Rollup lo mete con Framework7 y las computadoras lo descargan
+        manualChunks: id => /vite\/preload-helper|commonjsHelpers|plugin-vue:export-helper/.test(id) || /node_modules\/(vue|@vue|vue-router|pinia)\//.test(id.replaceAll('\\', '/')) ? 'base' : (/node_modules\/(framework7|framework7-vue|dom7|ssr-window|htm|swiper|skeleton-elements)\//.test(id.replaceAll('\\', '/')) ? 'celular-framework7' : undefined),
         chunkFileNames: c => (c.name.startsWith('celular') || !deCelular([c.facadeModuleId?.replaceAll('\\', '/') ?? '']) ? 'assets/[name]-[hash].js' : 'assets/celular-[name]-[hash].js'),
         assetFileNames: a => (/Celular/.test(a.names?.[0] ?? '') ? 'assets/celular-[name]-[hash][extname]' : 'assets/[name]-[hash][extname]'),
       },

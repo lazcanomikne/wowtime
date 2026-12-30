@@ -174,7 +174,7 @@ Si la sesión se reinicia: leer este archivo y `docs/DECISIONES.md`, y retomar e
 - [x] Checadas y visitas ficticias al día con `Demo__Activa=true`
 - [x] Candado: no se cargan datos ficticios sobre una base con datos reales
 
-## Versión para celular y perfil (rama `movil-framework7`, sin publicar)
+## Versión para celular y perfil (publicada el 30 de diciembre de 2026)
 - [x] Detección de teléfono y estructura con Framework7; computadora y tableta conservan la suya
 - [x] Pantallas nuevas: Inicio, Registrar asistencia, Solicitar vacaciones y Perfil
 - [x] Menú inferior flotante de vidrio y hoja con todas las secciones
@@ -184,7 +184,7 @@ Si la sesión se reinicia: leer este archivo y `docs/DECISIONES.md`, y retomar e
 - [x] Notificaciones push (servidor, suscripción y avisos)
 - [x] Bienvenida que pide ubicación, notificaciones e instalación
 - [ ] Probar en teléfonos reales (Android y iPhone) con HTTPS: push, instalación, desenfoque del menú y reconocimiento facial con personas
-- [ ] Publicar: migraciones en la base de la demo, llaves push en IIS, front en Vercel
+- [x] Publicada en la demo el 30 de diciembre de 2026: migraciones, llaves push en IIS y front en Vercel
 
 ## Publicación (ver docs/DESPLIEGUE.md)
 - [x] Front en Vercel con el subdominio `wowtime.inovatech.com.mx`
