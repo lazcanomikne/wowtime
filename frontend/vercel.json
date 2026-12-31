@@ -4,7 +4,7 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "rewrites": [
-    { "source": "/api/:ruta*", "destination": "https://differ-guardian-trek-mandate.trycloudflare.com/api/:ruta*" },
+    { "source": "/api/:ruta*", "destination": "https://tactics-comfort-circulation-refers.trycloudflare.com/api/:ruta*" },
     { "source": "/((?!assets/|.*\\..*).*)", "destination": "/index.html" }
   ],
   "headers": [
